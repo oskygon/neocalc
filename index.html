@@ -227,6 +227,7 @@ select option:checked, select option:hover { background-color: var(--accent); co
 .pcr-rx { display: block; margin-top: 8px; color: var(--warn); font: 400 13.5px/1.35 var(--body); font-style: normal; } .pcr-rx::before { content: '\26A0\FE0E  '; }
 .hy-f { border-left: 4px solid var(--hl); padding: 2px 0 2px 12px; margin: 16px 0 22px; } .hy-f label { color: color-mix(in srgb, var(--hl) 80%, var(--ink)); font-size: 17px; font-weight: 400; display: block; margin-bottom: 8px; } .hy-f .field { margin: 0; } .hy-f .hint { display: block; margin-top: 10px; }
 .gir-sym { width: 1em; height: 1em; vertical-align: -0.14em; display: inline-block; margin: 0 .1em; }
+.pcr-hrow{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line,rgba(128,128,128,.25));font-size:14px}.pcr-hrow span{opacity:.7}.pcr-hist .btn{margin-top:10px;width:100%}
 </style>
 
 <div class="bar" id="bar"><div class="bar-inner">
@@ -2479,7 +2480,7 @@ var CATS = [
   ['Sedoanalgesia','c2',['Fentanilo','Morfina','Midazolam','Dexmedetomidina','Clonidina']],
   ['Hipertensión pulmonar y ductus','c3',['Sildenafil','Treprostinil','Alprostadil']],
   ['Antiarrítmicos y antihipertensivos','c4',['Amiodarona','Esmolol','Lidocaína','Nitroprusiato de sodio']],
-  ['Otras drogas','c5',['Furosemida','Heparina sódica','Insulina','Vecuronio','Octreotida','Cafeína','Gammaglobulina EV']],
+  ['Otras drogas','c5',['Furosemida','Heparina sódica','Insulina','Vecuronio','Octreotida','Cafeína','Aminofilina','Gammaglobulina EV']],
   ['Electrolitos','c6',['Sodio','Potasio','Calcio','Magnesio','Fósforo','Bicarbonato']],
   ['Emergencias metabólicas','c1',['Protocolo hiperamonemia EV','Carbamilglutamato','L-Arginina','Benzoato de sodio','Benzoato-fenilacetato','Fenilbutirato de sodio','Diazóxido','Octreótido (hiperinsulinismo)','Biotina','Hidroxocobalamina','Riboflavina','Tiamina','Piridoxina','Ácido folínico','Piridoxal fosfato','Betaína','L-Carnitina','Nitisinona']]
 ];
@@ -3049,6 +3050,20 @@ var MET = {
     { label: 'Endovenosa · en push (lento)', kind: 'kgday', au: 'mg', min: 50, max: 200, n: [4, 3], conc: 200, concTxt: '200 mg/ml', dil: { conc: 100, solv: 'solución fisiológica' }, pres: 'Ampolla de 200 mg/ml por 5 ml', adm: ['Pasar lento, en 2 a 3 minutos.'], alerts: [] },
     { label: 'Endovenosa · en bomba (infusión)', kind: 'kgday', au: 'mg', min: 50, max: 200, n: [4, 3], conc: 200, concTxt: '200 mg/ml', dil: { conc: 20, solv: 'solución fisiológica' }, pass: 30, pres: 'Ampolla de 200 mg/ml por 5 ml', adm: ['Pasar con bomba de infusión.'], alerts: [] },
     { label: 'VO', kind: 'kgday', au: 'mg', min: 50, max: 100, n: [4, 3], conc: 100, concTxt: '100 mg/ml', pres: 'Ampolla bebible de 100 mg/ml por 10 ml', adm: ['Con el alimento. Se puede diluir en agua o jugos.'], alerts: [] }] },
+  'aminofilina': { name: 'Aminofilina', ind: 'Apnea del recién nacido', noLegend: true, regs: [
+    { label: 'EV · dosis de carga', kind: 'kgdose', au: 'mg', min: 5, max: 6, n: [1], conc: 24, concTxt: '24 mg/ml', dil: { conc: 1, solv: 'solución fisiológica o dextrosa 5 %' }, pass: 30, pres: 'Ampolla o jeringa prellenada de 240 mg/10 ml (24 mg/ml)', adm: ['Diluir a 1 mg/ml y pasar en 30 minutos.'], alerts: [] },
+    { label: 'EV · mantenimiento cada 8 h', head: 'Dosis por toma · cada 8 h', kind: 'kgdose', au: 'mg', min: 1.5, max: 3, n: [1], conc: 24, concTxt: '24 mg/ml', dil: { conc: 1, solv: 'solución fisiológica o dextrosa 5 %' }, pass: 30, pres: 'Ampolla o jeringa prellenada de 240 mg/10 ml (24 mg/ml)', adm: ['Iniciar 12 horas después de la dosis de carga.', 'Diluir a 1 mg/ml y pasar en 30 minutos.'], alerts: [] },
+    { label: 'EV · mantenimiento cada 12 h', head: 'Dosis por toma · cada 12 h', kind: 'kgdose', au: 'mg', min: 1.5, max: 3, n: [1], conc: 24, concTxt: '24 mg/ml', dil: { conc: 1, solv: 'solución fisiológica o dextrosa 5 %' }, pass: 30, pres: 'Ampolla o jeringa prellenada de 240 mg/10 ml (24 mg/ml)', adm: ['Iniciar 12 horas después de la dosis de carga.', 'Diluir a 1 mg/ml y pasar en 30 minutos.'], alerts: [] },
+    { label: 'EV · infusión continua', kind: 'kgh', au: 'mg', min: 0.2, max: 0.2, n: [1], conc: 24, concTxt: '24 mg/ml', dil: { conc: 1, solv: 'solución fisiológica o dextrosa 5 %' }, pres: 'Ampolla o jeringa prellenada de 240 mg/10 ml (24 mg/ml)', adm: ['Dosis inicial: ajustar según los niveles séricos.'], alerts: [] }],
+    alerts: [
+      ['warning', 'No administrar en bolo rápido', 'La administración rápida se asoció a arritmias y muerte súbita.'],
+      ['warning', 'Frecuencia cardíaca', 'Considerar no dar la siguiente dosis si la frecuencia cardíaca es mayor de 180 latidos por minuto.'],
+      ['info', 'Niveles séricos', 'Requiere monitoreo de niveles séricos para ajustar la dosis. Apnea primaria del recién nacido: 3 a 10 mcg/ml. Controles: frecuencia cardíaca, frecuencia respiratoria y glucemia.'],
+      ['info', 'Equivalencia con teofilina', 'Dosis de aminofilina (mg) = dosis de teofilina (mg) ÷ 0,8.'],
+      ['info', 'Interacciones', 'Aumentan los niveles de teofilina: eritromicina, ciprofloxacina, norfloxacina. Los disminuyen: rifampicina, carbamacepina, fenobarbital, difenilhidantoína. Interacción mayor: fenitoína, fluconazol, levofloxacina. Evitar otras xantinas.'],
+      ['info', 'Contraindicaciones y efectos adversos', 'Contraindicada en hipersensibilidad, arritmias, hipertensión e insuficiencia cardíaca congestiva. Efectos adversos: taquicardia, vómitos, intolerancia alimentaria, hiperglucemia y alteración electrolítica. Se informó posible relación con enterocolitis necrosante. Ajustar la dosis en insuficiencia renal y hepática.'],
+      ['info', 'Benzoato de sodio', 'La ampolla contiene benzoato de sodio.'],
+      ['info', 'Conservación', 'A temperatura ambiente y protegida de la luz.']] },
   'nitisinona': { name: 'Nitisinona o NTBC (Orfadin®)', ind: 'Tirosinemia', regs: [
     { label: 'VO', kind: 'kgday', au: 'mg', min: 1, max: 1, n: [3, 2], pres: 'Cápsulas de 2, 5 y 10 mg (producto importado)',
       adm: ['Lejos del alimento, al menos una hora antes de la comida.'], alerts: [['info', 'Conservación', 'En heladera.']] }] }
@@ -3076,13 +3091,13 @@ function metInit() {
   });
   CALC[MET_HYPER] = { mode: 'carga', fb: '', bz: '', arg: '', fbm: '', bzm: '', argm: '', conc: '50', pump: 'std', arc: '100', mlkg: '', na: '', k: '', gir: '', dex: 'auto', via: '' };
 }
-function metUnit(r) { return r.au + (r.kind === 'kgday' ? '/kg/día' : r.kind === 'kgdose' ? '/kg' : r.kind === 'fixeddose' ? '' : '/día'); }
+function metUnit(r) { return r.au + (r.kind === 'kgday' ? '/kg/día' : r.kind === 'kgh' ? '/kg/hora' : r.kind === 'kgdose' ? '/kg' : r.kind === 'fixeddose' ? '' : '/día'); }
 function metRange(r) { return (r.min === r.max ? fmt(r.min, 1) : fmt(r.min, 1) + ' a ' + fmt(r.max, 1)) + ' ' + metUnit(r); }
 function blk(t, inner, col) { return '<div style="' + (col ? '--accent:' + col + ';' : '') + 'border-left:4px solid var(--accent);background:rgba(255,255,255,.05);border-radius:6px;padding:4px 10px 2px;margin:12px 0 6px"><div style="font-size:16px;font-weight:700;color:' + (col ? 'color-mix(in srgb, var(--accent) 80%, var(--ink))' : 'var(--accent)') + ';padding:4px 0">' + t + '</div>' + inner + '</div>'; }
 function selBox(id, key, label, opts) {
   return '<div class="field"><label for="' + id + '">' + label + '</label><div class="box"><select id="' + id + '" data-calc="' + key + '">' + opts.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') + '</select></div></div>';
 }
-var MET_COL = { 'benzoato-de-sodio': '#E8710A', 'fenilbutirato-de-sodio': '#E0457B', 'l-arginina': '#16A34A', 'carbamilglutamato': '#3B82F6', 'benzoato-fenilacetato': '#A855F7', 'diazoxido': '#EAB308', 'octreotido-hiperinsulinismo': '#14B8A6', 'biotina': '#84CC16', 'hidroxocobalamina': '#EF4444', 'riboflavina': '#0EA5E9', 'tiamina': '#6366F1', 'piridoxina': '#B45309', 'acido-folinico': '#D946EF', 'piridoxal-fosfato': '#64748B', 'betaina': '#7DD3FC', 'l-carnitina': '#FB7185', 'nitisinona': '#78716C' };
+var MET_COL = { 'benzoato-de-sodio': '#E8710A', 'fenilbutirato-de-sodio': '#E0457B', 'l-arginina': '#16A34A', 'carbamilglutamato': '#3B82F6', 'benzoato-fenilacetato': '#A855F7', 'diazoxido': '#EAB308', 'octreotido-hiperinsulinismo': '#14B8A6', 'biotina': '#84CC16', 'hidroxocobalamina': '#EF4444', 'riboflavina': '#0EA5E9', 'tiamina': '#6366F1', 'piridoxina': '#B45309', 'acido-folinico': '#D946EF', 'piridoxal-fosfato': '#64748B', 'betaina': '#7DD3FC', 'l-carnitina': '#FB7185', 'nitisinona': '#78716C', 'aminofilina': '#0EA5C9' };
 function metCol(slug) { return MET_COL[slug] || '#14B8A6'; }
 var VIA_OPTS = [['', 'Sin elegir'], ['central', 'Central'], ['peripheral', 'Periférica']];
 function metViaAlert(via, arginine, conc, protocol, drug) {
@@ -3099,7 +3114,7 @@ function metForm(slug) {
   if (D.regs.length > 1) f += selBox('c-' + slug + '-reg', slug + '.reg', 'Indicación y vía', D.regs.map(function (r, i) { return [String(i), r.label]; }));
   D.regs.forEach(function (r, i) {
     f += '<div data-show="' + slug + '.reg=' + i + '">'
-      + hyField(col, cf(slug, 'd' + i, r.kind === 'kgdose' || r.kind === 'fixeddose' ? 'Dosis' : r.kind === 'fixedday' ? 'Dosis por día' : 'Dosis diaria', metUnit(r), 'Rango del protocolo: ' + metRange(r) + '.', true))
+      + hyField(col, cf(slug, 'd' + i, r.kind === 'kgdose' || r.kind === 'kgh' || r.kind === 'fixeddose' ? 'Dosis' : r.kind === 'fixedday' ? 'Dosis por día' : 'Dosis diaria', metUnit(r), 'Rango del protocolo: ' + metRange(r) + '.', true))
       + (r.ps.length > 1 ? selBox('c-' + slug + '-p' + i, slug + '.p' + i, 'Presentación', r.ps.map(function (x, j) { return [String(j), x.label]; })) : '')
       + (r.via ? selBox('c-' + slug + '-via' + i, slug + '.via' + i, 'Vía de administración', VIA_OPTS) : '')
       + (metHasDc(r) ? selBox('c-' + slug + '-dc' + i, slug + '.dc' + i, 'Concentración de la dilución', [['20', '20 mg/ml (recomendada)'], ['50', '50 mg/ml (máxima)']]) : '')
@@ -3112,6 +3127,17 @@ function metOut(slug, w, need) {
   var D = MET[slug], C = CALC[slug], i = Number(C.reg) || 0, r = D.regs[i], d = cn(slug, 'd' + i), h = '';
   if (r.kind !== 'fixedday' && r.kind !== 'fixeddose' && !(w > 0)) return missing(need);
   if (d === null || !(d > 0)) return missing(['dosis']);
+  if (r.kind === 'kgh') {
+    var mgh = d * w, mgDay = mgh * 24, aps = r.ps[0];
+    h += headline('Dosis por hora' + (r.viaTag ? ' · ' + r.viaTag : ''), fmt(mgh, 2), 'mg/h', fmt(d, 2) + ' ' + metUnit(r) + ' × ' + fmt(w, 3) + ' kg = ' + fmt(mgh, 2) + ' mg/h');
+    var kp = '<span class="hint" style="display:block;margin:0 0 4px">Presentación: ' + aps.label + '</span>' + row('Para 24 horas: aminofilina', fmt(mgDay, 1), 'mg', true) + row('Volumen a tomar (' + aps.concTxt + ')', fmt(mgDay / aps.conc, 2), 'ml', true) + row('Llevar a ' + fmt(mgDay / r.dil.conc, 1) + ' ml con ' + r.dil.solv, fmt(mgDay / r.dil.conc - mgDay / aps.conc, 1), 'ml', true) + row('Concentración', fmt(r.dil.conc, 0), 'mg/ml', true) + row('Velocidad de infusión', fmt(mgh / r.dil.conc, 2), 'ml/h', true);
+    h += '<div class="card key"><h3>Qué preparar</h3>' + blk(r.label, kp, metCol(slug)) + '</div>';
+    var ak = [];
+    if (d < r.min - 1e-9 || d > r.max + 1e-9) ak.push(alertBox('warning', 'Dosis distinta a la inicial', 'La dosis inicial indicada es ' + metRange(r) + '. Ajustar según los niveles séricos.'));
+    r.adm.forEach(function (t) { ak.push(alertBox('info', 'Administración', t)); });
+    (r.alerts || []).concat(D.alerts || []).forEach(function (a) { ak.push(alertBox(a[0], a[1], a[2])); });
+    return h + orderAlerts(ak);
+  }
   var n = Number(C['n' + i]) || r.n[0];
   var day = r.kind === 'fixedday' || r.kind === 'fixeddose' ? d : d * w, per = r.kind === 'kgdose' || r.kind === 'fixeddose' ? day : day / n, au = r.au;
   var sub = r.kind === 'fixeddose' ? fmt(d, 2) + ' ' + au : r.kind === 'fixedday' ? fmt(d, 2) + ' ' + au + '/día' + (n > 1 ? ' ÷ ' + n + ' tomas' : '') : fmt(d, 2) + ' ' + metUnit(r) + ' × ' + fmt(w, 3) + ' kg = ' + fmt(day, 2) + ' ' + au + (r.kind === 'kgdose' ? '' : '/día' + (n > 1 ? ' ÷ ' + n + ' tomas' : ''));
@@ -3267,8 +3293,8 @@ function pcrData(k) {
         { route: 'EV/IO', head: 'Corrección rápida 2 mL/kg', pt: f(2 * k, 1) + ' mL', big: f(2 * k, 1), unit: 'mL', time: 'Push', obs: 'Si glucemia menor a ' + (k === 1 ? 40 : 25) + ' mg/dL. Luego iniciar y/o aumentar el flujo.' }] }] },
     { title: 'Medicación cardiovascular', drugs: [
       { name: 'Adenosina', pres: '3 mg/mL', color: '#8B5CF6', lines: [
-        { route: 'EV/IO', head: '0,05 mg/kg', pt: f(0.05 * k, 3) + ' mg', prep: 'Tomar 1 mL y llevar a 10 mL con SF (0,3 mg/mL).', big: f(0.05 * k / 0.3), unit: 'mL', time: 'Push rápido, luego lavar con 1 mL de SF (llave de 3 vías)', obs: '' },
-        { route: 'EV/IO', head: '0,1 mg/kg', pt: f(0.1 * k, 3) + ' mg', prep: 'Misma dilución de 0,3 mg/mL.', big: f(0.1 * k / 0.3), unit: 'mL', time: 'Push rápido, luego lavar con 1 mL de SF (llave de 3 vías)', obs: '' }],
+        { route: 'EV/IO', head: '0,05 mg/kg', pt: f(0.05 * k, 3) + ' mg', prep: 'Tomar 1 mL y llevar a 10 mL con SF.', big: f(0.05 * k / 0.3), unit: 'mL', time: 'Push rápido, luego lavar con 1 mL de SF (llave de 3 vías)', obs: '' },
+        { route: 'EV/IO', head: '0,1 mg/kg', pt: f(0.1 * k, 3) + ' mg', prep: 'Tomar 1 mL y llevar a 10 mL con SF.', big: f(0.1 * k / 0.3), unit: 'mL', time: 'Push rápido, luego lavar con 1 mL de SF (llave de 3 vías)', obs: '' }],
         note: 'TSV sintomática. Si a los 5 min no hay respuesta, repetir la dosis. Dosis máxima: 0,3 mg/kg/dosis.' },
       { name: 'Isoproterenol', pres: '0,2 mg/mL', color: '#E11D48', link: 'isoproterenol', lines: [] }] },
     { title: 'Premedicación para intubación programada', drugs: [
@@ -3283,9 +3309,23 @@ var PCR_T = { start: null, end: null, tick: null };
 function pcrClock(ms) { var t = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60; return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (sec < 10 ? '0' : '') + sec; }
 function pcrHour(ms) { var d = new Date(ms), z = function (n) { return (n < 10 ? '0' : '') + n; }; return z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds()); }
 function pcrTick() { var el = document.getElementById('pcr-clock'); if (el && PCR_T.start && !PCR_T.end) el.textContent = pcrClock(Date.now() - PCR_T.start); }
-function pcrStart() { if (PCR_T.start || PCR_T.end) return; PCR_T.start = Date.now(); PCR_T.tick = setInterval(pcrTick, 250); }
-function pcrStop() { if (!PCR_T.start || PCR_T.end) return; PCR_T.end = Date.now(); clearInterval(PCR_T.tick); PCR_T.tick = null; }
-function pcrReset() { clearInterval(PCR_T.tick); PCR_T = { start: null, end: null, tick: null }; CALC[PCR_ID].kg = ''; }
+function pcrRunSave() { try { if (PCR_T.start && !PCR_T.end) localStorage.setItem('calc-neo-rcp-run', JSON.stringify({ start: PCR_T.start, kg: CALC[PCR_ID].kg })); else localStorage.removeItem('calc-neo-rcp-run'); } catch (e) {} }
+function pcrRunLoad() { try { var r = JSON.parse(localStorage.getItem('calc-neo-rcp-run') || 'null'); if (r && r.start && r.start <= Date.now() && !PCR_T.start) { PCR_T.start = r.start; PCR_T.tick = setInterval(pcrTick, 250); CALC[PCR_ID].kg = String(r.kg || ''); } } catch (e) {} }
+function pcrStart() { if (PCR_T.start || PCR_T.end) return; PCR_T.start = Date.now(); PCR_T.tick = setInterval(pcrTick, 250); pcrRunSave(); }
+var PCR_HIST = [], PCR_HIST_ASK = false;
+function pcrHistLoad() { try { var a = JSON.parse(localStorage.getItem('calc-neo-rcp') || '[]'); if (Array.isArray(a)) PCR_HIST = a.filter(function (x) { return x && x.start && x.end; }); } catch (e) {} }
+function pcrHistSave() { try { localStorage.setItem('calc-neo-rcp', JSON.stringify(PCR_HIST)); } catch (e) {} }
+function pcrStop() { if (!PCR_T.start || PCR_T.end) return; PCR_T.end = Date.now(); clearInterval(PCR_T.tick); PCR_T.tick = null; PCR_HIST.unshift({ start: PCR_T.start, end: PCR_T.end, kg: CALC[PCR_ID].kg }); PCR_HIST = PCR_HIST.slice(0, 100); pcrHistSave(); pcrRunSave(); }
+function pcrDate(ms) { var d = new Date(ms), z = function (n) { return (n < 10 ? '0' : '') + n; }; return z(d.getDate()) + '/' + z(d.getMonth() + 1) + '/' + d.getFullYear(); }
+function pcrHist() {
+  if (!PCR_HIST.length) return '';
+  var h = '<div class="card pcr-hist"><h3>Historial de RCP</h3>';
+  PCR_HIST.forEach(function (x) {
+    h += '<div class="pcr-hrow"><div><b>' + pcrDate(x.start) + '</b> <span>' + pcrHour(x.start) + ' a ' + pcrHour(x.end) + '</span></div><div><b class="clk">' + pcrClock(x.end - x.start) + '</b>' + (x.kg ? ' <span>· ' + fmt(Number(x.kg), 1) + ' kg</span>' : '') + '</div></div>';
+  });
+  return h + '<button type="button" class="btn" data-pcr-hist-clear>' + (PCR_HIST_ASK ? 'Tocá otra vez para borrar todo' : 'Borrar historial') + '</button></div>';
+}
+function pcrReset() { clearInterval(PCR_T.tick); PCR_T = { start: null, end: null, tick: null }; CALC[PCR_ID].kg = ''; pcrRunSave(); }
 function pcrTimer() {
   if (!PCR_T.start) return '';
   if (!PCR_T.end) return '<div class="pcr-timer running"><div class="c"><small>Inicio de RCP</small><b>' + pcrHour(PCR_T.start) + '</b></div><div class="c"><small>Tiempo de RCP</small><b class="clk" id="pcr-clock">' + pcrClock(Date.now() - PCR_T.start) + '</b></div><button type="button" class="stop" data-pcr-stop>Detener</button></div>';
@@ -3296,7 +3336,7 @@ function pcrForm() {
 }
 function pcrOut() {
   var v = CALC[PCR_ID].kg;
-  if (!v) return '';
+  if (!v) return pcrHist();
   var k = Number(v), h = pcrTimer() + '<div class="pcr-head"><div><small>Peso</small><b>' + fmt(k, 1) + ' kg</b></div><div><small>Tubo endotraqueal</small><b>n° ' + PCR_TUBE[v] + '</b><span>sin balón</span></div><div class="pcr-tet"><small>Fijar el TET en</small><b>' + fmt(6 + k, 1) + ' cm</b><span>6 + peso (' + fmt(k, 1) + ' kg) = ' + fmt(6 + k, 1) + ' cm, a nivel del labio.</span><em class="pcr-rx">Referencia para la emergencia. Verificar la ubicación con radiografía de tórax.</em></div><div class="pcr-lma2"><div class="lma-t"><small>Intubación dificultosa</small><b>Máscara laríngea n° 1</b><em class="pcr-rx">Introducir con el balón desinflado.</em><em class="pcr-rx">Apoyar la parte plana de la máscara laríngea en el paladar duro, con ayuda del dedo índice, y deslizarla hasta observar resistencia.</em><em class="pcr-rx">Una vez colocada, inflar el balón con no más de 4 mL de aire.</em></div><img class="lma-img" src="' + PCR_LMA_IMG + '" alt="Máscara laríngea colocada en la vía aérea del neonato"></div></div>';
   pcrData(k).forEach(function (sec) {
     h += '<h2 class="pcr-sec">' + sec.title + '</h2>';
@@ -3313,7 +3353,7 @@ function pcrOut() {
       h += '</div>';
     });
   });
-  return h + '<p class="hint">Dosis en mL a administrar calculadas con las dosis por kg de la planilla de Neonatología. Verificá cada dosis antes de administrar.</p>';
+  return h + '<p class="hint">Dosis en mL a administrar calculadas con las dosis por kg de la planilla de Neonatología. Verificá cada dosis antes de administrar.</p>' + pcrHist();
 }
 CALC[PCR_ID] = { kg: '' };
 function calcView(slug) {
@@ -3541,7 +3581,7 @@ function calcOut(slug) {
   try {
   if (slug === PCR_ID) return pcrOut();
   if (slug === MET_HYPER) return hyperOut(w, need);
-  if (MET[slug] && slug !== MET_HYPER) return metOut(slug, w, need) + metLegend();
+  if (MET[slug] && slug !== MET_HYPER) return metOut(slug, w, need) + (MET[slug].noLegend ? '' : metLegend());
   if (MET[slug]) return metOut(slug, w, need);
   if (slug === 'heparina-sodica' && C.ecmo === 'bolsa') {
     if (!(w > 0)) return missing(need);
@@ -4030,7 +4070,9 @@ function calcOut(slug) {
     return box;
   }
 }
+function savePatient() { try { localStorage.setItem('calc-neo-paciente', JSON.stringify(P)); } catch (e) {} }
 function updateCalc() {
+  savePatient();
   var aaf = document.getElementById('aa-field'); if (aaf) aaf.hidden = CALC.php.aa !== 'si';
   var dsel = document.getElementById('c-' + curSlug() + '-dilu'); if (dsel && dsel.parentElement) dsel.parentElement.classList.toggle('pick', !dsel.value && !CALC[curSlug()].dilu);
   var dsel2 = document.getElementById('c-' + curSlug() + '-dilu-std'); if (dsel2 && dsel2.parentElement) dsel2.parentElement.classList.toggle('pick', !dsel2.value && !CALC[curSlug()].dilu);
@@ -4268,6 +4310,7 @@ document.addEventListener('click', function (e) {
   if (pcb) { CALC[PCR_ID].kg = pcb.dataset.pcr; pcrStart(); updateCalc(); return; }
   if (e.target.closest('button[data-pcr-stop]')) { pcrStop(); updateCalc(); return; }
   if (e.target.closest('button[data-pcr-new]')) { pcrReset(); updateCalc(); return; }
+  if (e.target.closest('button[data-pcr-hist-clear]')) { if (!PCR_HIST_ASK) { PCR_HIST_ASK = true; } else { PCR_HIST = []; PCR_HIST_ASK = false; pcrHistSave(); } updateCalc(); return; }
   var av = e.target.closest('[data-apply-volume]');
   if (av) { (location.hash.indexOf('npt') >= 0 ? CALC.npt : location.hash.indexOf('hiperamonemia') >= 0 ? CALC[MET_HYPER] : CALC.php).mlkg = String(av.dataset.applyVolume).replace('.', ','); syncCalc(document); updateCalc(); return; }
   var adx = e.target.closest('[data-apply-dex]');
@@ -4305,5 +4348,8 @@ document.addEventListener('change', function (e) {
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
 
 loadPalette();
+pcrHistLoad();
+pcrRunLoad();
+try { var sp = JSON.parse(localStorage.getItem('calc-neo-paciente') || 'null'); if (sp && typeof sp === 'object') { ['weight', 'weeks', 'life'].forEach(function (k) { if (typeof sp[k] === 'string') P[k] = sp[k]; }); } } catch (e) {}
 route();
 </script>
