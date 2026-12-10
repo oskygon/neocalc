@@ -82,6 +82,7 @@ main { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; 
 .alert span { font-size: 13px; line-height: 18px; }
 .alert.info { background: var(--info-soft); border-color: var(--info); } .alert.info .badge { background: var(--info); } .alert.info b { color: var(--info); }
 .alert.warning { background: var(--warn-soft); border-color: var(--warn); } .alert.warning .badge { background: var(--warn); } .alert.warning b { color: var(--warn); }
+.alert.ok { background: rgba(46,160,90,.16); border-color: #2EA05A; } .alert.ok .badge { background: #2EA05A; } .alert.ok b { color: #2EA05A; }
 .alert.danger { background: var(--bad-soft); border-color: var(--bad); } .alert.danger .badge { background: var(--bad); } .alert.danger b { color: var(--bad); }
 .alert[hidden] { display: none; }
 
@@ -2564,6 +2565,7 @@ var CATS = [
   ['Hipertensión pulmonar y ductus','c3',['Sildenafil','Treprostinil','Alprostadil']],
   ['Antiarrítmicos y antihipertensivos','c4',['Amiodarona','Esmolol','Lidocaína','Nitroprusiato de sodio']],
   ['Otras drogas','c5',['Furosemida','Heparina sódica','Insulina','Vecuronio','Octreotida','Cafeína','Aminofilina','Gammaglobulina EV']],
+  ['Antimicrobianos','c2',['Profilaxis prequirúrgica','Profilaxis antimicrobiana','Profilaxis VIH','Aciclovir', 'Amikacina', 'Amoxicilina', 'Amoxicilina-Clavulánico', 'Ampicilina', 'Ampicilina-Sulbactam', 'Anfotericina B', 'Anfotericina B complejo lipídico', 'Anfotericina B liposomal', 'Anidulafungina', 'Azitromicina', 'Aztreonam', 'Benznidazol', 'Caspofungina', 'Cefalexina', 'Cefalotina', 'Cefotaxima', 'Ceftarolina', 'Ceftazidima', 'Ceftazidima-Avibactam', 'Ceftolozano-Tazobactam', 'Ceftriaxona', 'Cefuroxima', 'Ciprofloxacina', 'Claritromicina', 'Clindamicina', 'Colistina', 'Daptomicina', 'Ertapenem', 'Estreptomicina', 'Fluconazol', 'Ganciclovir', 'Gentamicina', 'Imipenem', 'Isoniazida', 'Levofloxacina', 'Linezolid', 'Meropenem', 'Metronidazol', 'Oseltamivir', 'Penicilina G sódica', 'Piperacilina-Tazobactam', 'Rifampicina', 'Teicoplanina', 'Trimetoprima-sulfametoxazol', 'Vancomicina', 'Voriconazol', 'Zidovudina']],
   ['Electrolitos','c6',['Sodio','Corrección de Hipernatremia (casos especiales)','Potasio','Calcio','Magnesio','Fósforo','Bicarbonato']],
   ['Emergencias metabólicas','c1',['Protocolo hiperamonemia EV','Carbamilglutamato','L-Arginina','Benzoato de sodio','Benzoato-fenilacetato','Fenilbutirato de sodio','Diazóxido','Octreótido (hiperinsulinismo)','Biotina','Hidroxocobalamina','Riboflavina','Tiamina','Piridoxina','Ácido folínico','Piridoxal fosfato','Betaína','L-Carnitina','Nitisinona']]
 ];
@@ -3440,9 +3442,552 @@ function pcrOut() {
   return h + '<p class="hint">Dosis en mL a administrar calculadas con las dosis por kg de la planilla de Neonatología. Verificá cada dosis antes de administrar.</p>' + pcrHist();
 }
 CALC[PCR_ID] = { kg: '' };
+/* ---- Antimicrobianos: Tabla de dosis de antimicrobianos en neonatología 2026 (Hospital Garrahan, octubre 2026) ---- */
+function ac(d, h, o) { var r = { d: d, h: h }; if (o) for (var k in o) r[k] = o[k]; return r; }
+var ABX_SRC = 'Fuente: Tabla de dosis de antimicrobianos en neonatología 2026, Hospital J.P. Garrahan (octubre 2026).';
+var ABX_COLS = ['peso menor a 1200 g, de 0 a 4 semanas de vida', 'peso de 1200 a 2000 g, de 0 a 7 días de vida', 'peso de 1200 a 2000 g, más de 7 días de vida', 'peso mayor a 2000 g, de 0 a 7 días de vida', 'peso mayor a 2000 g, más de 7 días de vida', 'RNPT con más de 45 semanas de EPM, o RNT con más de 1 mes'];
+var ABX_COLS_MERO = ['EG menor a 32 semanas, menos de 14 días de vida', 'EG menor a 32 semanas, 14 días de vida o más', 'EG de 32 semanas o más, menos de 14 días de vida', 'EG de 32 semanas o más, 14 días de vida o más', 'RNPT con más de 45 semanas de EPM, o RNT con más de 1 mes'];
+var ABX_IR = 'Insuficiencia renal: ';
+var ABX = {
+  'ampicilina': { name: 'Ampicilina', via: 'EV', regLabel: 'Indicación', regs: [
+    { label: 'Sepsis', t: [ac(50, 12), ac(50, 12), ac(50, 8), ac(50, 8), ac(50, 6), ac(50, 6)] },
+    { label: 'Meningitis', t: [ac(100, 12), ac(100, 12), ac(100, 8), ac(100, 12), ac(100, 8), ac(100, 6)] }],
+    obs: [[ABX_IR + 'ajustar con clearance < 30', 'Ampliar el intervalo. Consultar al farmacéutico. Insuficiencia hepática: no ajusta.']] },
+  'ampicilina-sulbactam': { name: 'Ampicilina-Sulbactam', via: 'EV', regs: [
+    { label: 'Dosis habitual', t: [ac(50, 12), ac(50, 12), ac(50, 8), ac(50, 8), ac(50, 6), ac(50, 8)] }],
+    obs: [['Alternativa', 'Completa VO: amoxicilina-clavulánico.'], [ABX_IR + 'ajustar con clearance < 30', 'Ampliar el intervalo. Consultar al farmacéutico. Insuficiencia hepática: no ajusta.']] },
+  'amikacina': { name: 'Amikacina', via: 'EV-IM', regs: [
+    { label: 'Dosis habitual', t: [ac(7.5, 24), ac(7.5, 24), ac(10, 12), ac(10, 12), ac(10, 12), ac(15, 24)] }],
+    mtd: 'Monitoreo de niveles: dosar en la 3ª dosis. Con dosis cada 12 h: valle (antes de la dosis) 1 a 8 µg/ml, pico (30 min después de la infusión) 15 a 40 µg/ml. Con dosis cada 24 h: valle menor a 1 µg/ml, pico 35 a 60 µg/ml.',
+    obs: [['Fibrosis quística (FQP)', 'Dosis de 10 mg/kg cada 8 h.'], ['Hipotermia terapéutica', 'Ampliar el intervalo en 12 h (ej.: cada 12 h pasa a cada 24 h; cada 24 h pasa a cada 36 h) y monitorear niveles.'], [ABX_IR.replace(': ', '') + ' y ECMO', 'Dar la dosis y luego monitorear niveles antes de la siguiente dosis.']] },
+  'gentamicina': { name: 'Gentamicina', via: 'EV', regs: [
+    { label: 'Dosis habitual', t: [ac(2.5, 24), ac(2.5, 24), ac(2.5, 12), ac(4, 24), ac(4, 24), ac(5, 24)] }],
+    mtd: 'Monitoreo de niveles: dosar en la 3ª dosis (en RNPT, insuficiencia renal aguda, fibrosis quística y endocarditis). Con dosis cada 12 h: valle menor a 2 µg/ml, pico (30 min después de la infusión) 4 a 12 µg/ml. Con dosis cada 24 h: valle menor a 1 µg/ml, pico 4 a 12 µg/ml. Referencias para RN hasta 24 meses.',
+    obs: [['Fibrosis quística (FQP)', 'Dosis de 2,5 a 3,3 mg/kg cada 8 h.'], ['Endocarditis', 'Dosis de 1 mg/kg cada 8 h.'], ['Hipotermia terapéutica', 'Sin creatinina: dar la dosis y luego monitorear niveles antes de la 2ª dosis.'], ['Ajuste de dosis en insuficiencia renal', 'Creatinina 0,2 a 0,7 mg/dl: 4 mg/kg cada 24 h. Creatinina 0,8 a 1,2 mg/dl: 4 mg/kg cada 36 h. Creatinina 1,3 a 1,5 mg/dl: 4 mg/kg cada 48 h. Insuficiencia hepática: no ajusta.']] },
+  'vancomicina': { name: 'Vancomicina', via: 'EV', regLabel: 'Indicación', regs: [
+    { label: 'Sepsis', t: [ac(15, 24), ac(10, 12), ac(10, 8), ac(15, 12), ac(10, 8), ac(10, 6)] },
+    { label: 'Meningitis', t: [ac(15, 12), ac(15, 12), ac(15, 8), ac(15, 8), ac(15, 6), ac(15, 6)] },
+    { label: 'Infusión continua', cont: true }],
+    mtd: 'Monitoreo de niveles: valle (antes de la dosis) 8 a 12 µg/ml (15 a 20 µg/ml en SAMR, infección ósea, meningitis y endocarditis) y/o AUC/CIM ≥ 400 para CIM ≤ 1. Pico (60 min después de la infusión) 25 a 40 µg/ml. Toma de muestra: con dosis cada 24 h, justo antes de la 2ª dosis; cada 12 h, antes de la 3ª; cada 8 h o cada 6 h, antes de la 4ª.',
+    obs: [['Insuficiencia renal, hipotermia terapéutica y ECMO', 'Insuficiencia renal: iniciar con 15 mg/kg y luego monitorear niveles antes de la 2ª dosis. Hipotermia y ECMO: iniciar con la dosis habitual y luego monitorear niveles.'], ['Reemplazo renal', 'CRRT: 10 mg/kg cada 12 h y luego monitorear niveles. HD/DP: 10 mg/kg dosis única y luego monitorear niveles. Insuficiencia hepática: no ajusta.']] },
+  'cefotaxima': { name: 'Cefotaxima', via: 'EV', regLabel: 'Indicación', regs: [
+    { label: 'Sepsis', t: [ac(50, 12), ac(50, 12), ac(50, 8), ac(50, 12), ac(50, 8), ac(50, 6)] },
+    { label: 'Meningitis', t: [ac(100, 12), ac(100, 12), ac(100, 8), ac(100, 12), ac(75, 6), ac(75, 6)] }],
+    obs: [['Tratamiento empírico inicial', 'Con la dosis de meningitis, asociar ampicilina.'], ['Oftalmía neonatal gonocócica', 'Homologar la dosis de sepsis.'], ['ECMO', 'Menos de 7 días de vida: 50 mg/kg cada 12 h. De 7 a 28 días: 50 mg/kg cada 8 h. Más de 28 días: 37,5 mg/kg cada 6 h.'], [ABX_IR + 'ajustar a partir de clearance < 20', 'Insuficiencia hepática: no ajusta.']] },
+  'ceftazidima': { name: 'Ceftazidima', via: 'EV-IM', regs: [
+    { label: 'Dosis habitual', t: [ac(50, 12), ac(50, 12), ac(50, 8), ac(50, 12), ac(50, 8), ac(50, 8)] }],
+    obs: [['Microorganismos multirresistentes', 'Pasar en 3 h.'], ['Fibrosis quística (FQP)', 'Dosis de 50 mg/kg cada 6 h.'], ['Hipotermia terapéutica', '50 mg/kg cada 12 h (edad postnatal menor a 7 días y peso mayor a 2 kg).'], [ABX_IR + 'sin datos neonatales', 'Considerar ampliar el intervalo. ECMO: no ajusta. Insuficiencia hepática: no ajusta.']] },
+  'cefalotina': { name: 'Cefalotina', via: 'EV', regs: [
+    { label: 'Dosis habitual', t: [ac(20, 12), ac(20, 12), ac(20, 8), ac(20, 8), ac(20, 6), ac(25, 6)] }],
+    obs: [['Endocarditis', 'Dosis de 50 mg/kg cada 6 h.'], [ABX_IR + 'sin datos neonatales', 'Pediatría ajusta: consultar. CRRT: no ajusta.']] },
+  'meropenem': { name: 'Meropenem', via: 'EV', regLabel: 'Indicación', regs: [
+    { label: 'Bacteriemia (según peso y días de vida)', t: [ac(20, 24), ac(20, 12), ac(20, 8), ac(20, 12), ac(20, 8), ac(20, 8)] },
+    { label: 'Meningitis o fibrosis quística con Pseudomonas (según peso y días de vida)', t: [ac(20, 12), ac(20, 12), ac(20, 8), ac(30, 12), ac(40, 8), ac(40, 8)] },
+    { label: 'Según edad postmenstrual (edad gestacional y días de vida)', cols: ABX_COLS_MERO.slice(0, 4), noSel: 'La tabla de edad postmenstrual cubre solo a los menores de 45 semanas de EPM. Usar la dosificación según peso y días de vida.', sel: function (g, eg, dv, epm, late) { return late ? -1 : (eg < 32 ? (dv < 14 ? 0 : 1) : (dv < 14 ? 2 : 3)); }, t: [ac(20, 12), ac(20, 8), ac(20, 8), ac(30, 8)] },
+    { label: 'Lactante de 3 meses o más: piel y partes blandas complicadas', cols: ['lactante de 3 meses o más'], sel: function () { return 0; }, t: [ac(10, 8)] },
+    { label: 'Lactante de 3 meses o más: infección intraabdominal', cols: ['lactante de 3 meses o más'], sel: function () { return 0; }, t: [ac(20, 8)] },
+    { label: 'Lactante de 3 meses o más: meningitis o exacerbación pulmonar de fibrosis quística', cols: ['lactante de 3 meses o más'], sel: function () { return 0; }, t: [ac(40, 8)] }],
+    obs: [['Insuficiencia renal y hepática', 'Ajusta la dosis en insuficiencia renal con clearance de creatinina menor a 50 ml/min (adultos). En insuficiencia hepática no ajusta.'], ['Fuente de la dosis', 'Vademécum 2019. La dosificación según peso y la dosificación según edad postmenstrual son dos criterios de la misma fuente: elegir uno en Indicación.']] },
+  'piperacilina-tazobactam': { name: 'Piperacilina-Tazobactam', via: 'EV', regs: [
+    { label: 'Dosis habitual', t: [function (dv) { return dv > 14 ? ac(100, 8) : ac(100, 12); }, ac(100, 12), ac(100, 8), ac(100, 12), ac(100, 8), ac(100, 8)] }],
+    obs: [['Peso menor a 1200 g', 'Más de 14 días de vida: 100 mg/kg cada 8 h.'], ['Fibrosis quística (FQP)', 'Dosis de 100 mg/kg cada 6 h.'], [ABX_IR + 'sin datos neonatales', 'Consultar. Insuficiencia hepática: no ajusta.']] },
+  'penicilina-g-sodica': { name: 'Penicilina G sódica', via: 'EV', unit: 'U', regLabel: 'Indicación', regs: [
+    { label: 'Sepsis', t: [ac(50000, 12), ac(50000, 12), ac(50000, 8), ac(50000, 12), ac(50000, 8), ac(50000, 6)] },
+    { label: 'Meningitis o estreptococo del grupo B', t: [ac(150000, 12), ac(150000, 8), ac(125000, 6), ac(150000, 8), ac(125000, 6), ac([100000], [4, 6])] }],
+    obs: [['Sífilis congénita', 'Menos de 7 días de vida: 50000 U/kg cada 12 h. De 7 a 28 días: 50000 U/kg cada 8 h. Más de 28 días: 50000 U/kg cada 6 h.'], ['Endocarditis', 'Dosis de 100000 U/kg cada 6 h.'], [ABX_IR + 'ajusta, sin datos neonatales', 'Consultar. Insuficiencia hepática: no ajusta.']] },
+  'aciclovir': { name: 'Aciclovir', via: 'EV', regLabel: 'Indicación', regs: [
+    { label: 'Herpes simplex', t: [ac(20, 8)] },
+    { label: 'Varicela', t: [ac(10, 8)] }],
+    obs: [['Ajuste en insuficiencia renal (dosis en mg/kg)', 'Clearance de creatinina 25 a 50 ml/min/1,73 m² o creatinina 0,7 a 1 mg/dl: 20 mg/kg cada 12 h. Clearance 10 a 24 o creatinina 1,01 a 1,3 mg/dl: 20 mg/kg cada 24 h. Clearance menor a 10, o creatinina mayor a 1,3 mg/dl, o diuresis menor a 1 ml/kg/h: 10 mg/kg cada 24 h. CRRT, HD y DP: ajusta, consultar al farmacéutico.'], ['Profilaxis secundaria de HSV', 'Aciclovir VO 20 mg/kg cada 8 h durante 6 meses.'], ['Insuficiencia hepática', 'No ajusta.']] },
+  'fluconazol': { name: 'Fluconazol', via: 'EV-VO', regs: [
+    { label: 'Candidiasis sistémica', t: [function (dv) { return dv < 14 ? ac([6, 12], 72) : (dv <= 28 ? ac([6, 12], 48) : ac(12, 24)); }, ac([6, 12], 24), ac(12, 24), ac(12, 24), ac(12, 24), ac(12, 24)] }],
+    tei: true,
+    obs: [['Dosis de carga', 'Sin anfotericina previa: iniciar con una dosis de carga de 25 mg/kg.'], ['Dosis referida a candidiasis sistémica', 'Peso menor a 1200 g: menos de 14 días cada 72 h, desde 14 días cada 48 h, más de 28 días 12 mg/kg cada 24 h.'], [ABX_IR + 'clearance 10 a 50 ml/min/1,73 m²', 'Reducir la dosis 50 % (3 a 6 mg/kg cada 24 h). Insuficiencia hepática: precaución, consultar.']] },
+  'anfotericina-b': { name: 'Anfotericina B', via: 'EV', regs: [
+    { label: 'Dosis habitual', t: [ac(1, 24, { first: 0.5 })] }],
+    obs: [['Tiempo de infusión', '4 a 6 h.'], [ABX_IR.replace(': ', ''), 'Ajustar solo si la insuficiencia renal es secundaria a anfotericina. Insuficiencia hepática: no ajusta.']] },
+  'metronidazol': { name: 'Metronidazol', via: 'EV-VO', regs: [
+    { label: 'Dosis de mantenimiento', t: [function (dv) { return dv > 28 ? ac(7.5, 24) : ac(7.5, 48); }, ac(7.5, 12), ac(7.5, 12), ac(7.5, 8), ac(10, 8), ac(10, 8)] }],
+    obs: [['Dosis de carga', '15 mg/kg. La dosis de mantenimiento se inicia 24 h después en menores de 1200 g; en el resto, según el intervalo de mantenimiento.'], [ABX_IR + 'sin dosis neonatal', 'Pediatría ajusta con clearance < 10. Insuficiencia hepática grave: reducir la dosis 50 %.']] },
+  'clindamicina': { name: 'Clindamicina', via: 'EV-VO', regs: [
+    { label: 'Dosis habitual', t: [function (dv) { return dv > 14 ? ac(5, 8) : ac(5, 12); }, ac(5, 8), ac(5, 8), ac(7.5, 8), ac(7.5, 6), ac([7.5, 10], [6, 8], { alt: '7,5 mg/kg cada 6 h, o 10 mg/kg cada 8 h', pairs: [[7.5, 6], [10, 8]] })] }],
+    obs: [['Peso menor a 1200 g', 'Más de 14 días de vida: 5 mg/kg cada 8 h.'], [ABX_IR + 'sin datos neonatales', 'Pediatría no ajusta. Insuficiencia hepática: sin datos neonatales, pediatría ajusta; consultar.']] },
+  'linezolid': { name: 'Linezolid', via: 'EV-VO', auth: true, regs: [
+    { label: 'Dosis habitual', t: [ac(10, 12), ac(10, 12), ac(10, 8), ac(10, 12), ac(10, 8), ac(10, 8)] }],
+    obs: [['Insuficiencia renal y hepática', 'No ajusta.']] }
+};
+function abxDef(k) { return { reg: '0', cr: '', yv: '', via: ABX[k].via.split('-')[0] }; }
+Object.keys(ABX).forEach(function (k) { CALC[k] = abxDef(k); });
+/* ---- Antimicrobianos: resto de la tabla ---- */
+var NN = null;
+var ABX_IR_SD = 'Insuficiencia renal: sin datos neonatales. Consultar. ';
+ABX['aciclovir'].via = 'EV-VO';
+ABX['aciclovir'].regs = [
+  { label: 'Herpes simplex', t: [function (dv, eg, epm, via) { return via === 'EV' ? ac(20, 8) : NN; }] },
+  { label: 'Varicela', t: [] }];
+ABX['aciclovir'].regs[1].t = [function (dv, eg, epm, via) { return via === 'EV' ? ac(10, 8) : NN; }, function (dv, eg, epm, via) { return via === 'EV' ? ac(10, 8) : NN; }, function (dv, eg, epm, via) { return via === 'EV' ? ac(10, 8) : NN; }, function (dv, eg, epm, via) { return via === 'EV' ? ac(10, 8) : NN; }, function (dv, eg, epm, via) { return via === 'EV' ? ac(10, 8) : NN; }, function (dv, eg, epm, via) { return via === 'EV' ? ac(10, 8) : ac(20, 6); }];
+ABX['amoxicilina'] = { name: 'Amoxicilina', via: 'VO', tei: true, regs: [{ label: 'Dosis habitual', t: [NN, ac(25, 12), ac(25, 12), ac(25, 12), ac(25, 12), ac(30, 8)] }],
+  obs: [[ABX_IR.replace(': ', ''), 'Ajustar con clearance < 30. Insuficiencia hepática: no ajusta.']] };
+ABX['amoxicilina-clavulanico'] = { name: 'Amoxicilina-Clavulánico', via: 'VO', tei: true, regs: [{ label: 'Dosis habitual', t: [function (dv) { return dv > 7 ? ac([15, 20], 12) : NN; }, NN, ac([15, 20], 12), NN, ac([15, 20], 12), ac(13, 8)] }],
+  obs: [['Dosis en base a amoxicilina', 'La dosis indicada es de amoxicilina.'], [ABX_IR.replace(': ', ''), 'Pediatría ajusta con clearance < 30 (ampliar el intervalo). Insuficiencia hepática: no ajusta.']] };
+ABX['anfotericina-b-complejo-lipidico'] = { name: 'Anfotericina B complejo lipídico', via: 'EV', auth: true, regs: [{ label: 'Dosis habitual', t: [ac(3, 24, { max: 5 })] }],
+  obs: [['Indicación', 'RN menor a 1500 g, insuficiencia renal aguda y/o hipokalemia refractaria, foco endovascular.'], ['Administración', 'Administrar en 1 a 2 h.'], ['Insuficiencia renal y hepática', 'No ajusta.']] };
+ABX['anfotericina-b-liposomal'] = { name: 'Anfotericina B liposomal', via: 'EV', auth: true, regs: [{ label: 'Dosis habitual', t: [ac(3, 24, { max: 5 })] }],
+  obs: [['Indicación', 'RN menor a 1500 g, insuficiencia renal aguda y/o hipokalemia refractaria, foco endovascular.'], ['Administración', 'Administrar en 1 a 2 h.'], ['Insuficiencia renal y hepática', 'No ajusta.']] };
+ABX['anidulafungina'] = { name: 'Anidulafungina', via: 'EV', auth: true, regs: [{ label: 'Dosis habitual', t: [ac(1.5, 24, { first: 3, firstLabel: 'Dosis de inicio' })] }],
+  obs: [['Insuficiencia renal y hepática', 'No ajusta.']] };
+ABX['azitromicina'] = { name: 'Azitromicina', via: 'VO', regLabel: 'Indicación', regs: [
+  { label: 'Bordetella pertussis', t: [ac(10, 24, { dur: '5 días' })] },
+  { label: 'Chlamydia trachomatis o Ureaplasma urealyticum', t: [ac(20, 24, { dur: '3 días' })] }],
+  obs: [['Insuficiencia renal y hepática', 'No ajusta.']] };
+ABX['aztreonam'] = { name: 'Aztreonam', via: 'EV', auth: true,
+  cols: ['EG menor a 34 semanas, hasta 7 días de vida', 'EG menor a 34 semanas, más de 7 días de vida', 'EG de 34 semanas o más, hasta 7 días de vida', 'EG de 34 semanas o más, más de 7 días de vida'],
+  sel: function (g, eg, dv) { return eg < 34 ? (dv <= 7 ? 0 : 1) : (dv <= 7 ? 2 : 3); },
+  regs: [{ label: 'Dosis habitual', t: [ac(30, 12), ac(30, 8), ac(30, 8), ac(30, 6)] }],
+  obs: [['Microorganismos multirresistentes', 'Pasar en 3 h.'], [ABX_IR + 'sin datos neonatales', 'Ajustar con clearance < 30. Consultar al farmacéutico. Insuficiencia hepática: no ajusta.']] };
+ABX['benznidazol'] = { name: 'Benznidazol', via: 'VO', auth: true, regs: [{ label: 'Dosis habitual', t: [ac(5, 12, { dur: '60 días' })] }],
+  obs: [['Prematuros', 'RNPT: iniciar con la mitad de la dosis y aumentar cada 48 a 72 h hasta la dosis terapéutica.'], ['Insuficiencia renal y hepática', 'Sin datos.']] };
+ABX['caspofungina'] = { name: 'Caspofungina', via: 'EV', auth: true, regs: [{ label: 'Dosis habitual', t: [ac(2, NN, { alt: 'Equivale a 25 mg/m². En mayores de 3 meses: 50 mg/m²' })] }],
+  obs: [['Indicación', 'Candidiasis invasiva con falla de tratamiento.'], ['Insuficiencia renal y hepática', 'Renal: no ajusta. Hepática: ajusta, sin datos neonatales; consultar.']] };
+ABX['cefalexina'] = { name: 'Cefalexina', via: 'VO', regs: [{ label: 'Dosis habitual', t: [ac(25, 12), ac(25, 12), ac(25, 8), ac(25, 12), ac(25, 8), ac(25, 6)] }],
+  obs: [[ABX_IR + 'sin datos neonatales', 'Ampliar el intervalo en insuficiencia renal moderada o grave. Pediatría ajusta: consultar. Insuficiencia hepática: no ajusta.']] };
+ABX['ceftarolina'] = { name: 'Ceftarolina', via: 'EV', auth: true, regs: [{ label: 'Dosis habitual', t: [ac([6, 8], 8)] }],
+  obs: [['Insuficiencia renal', 'Lesión renal aguda estadio 3: 3 a 4 mg/kg cada 8 h.']] };
+ABX['ceftazidima-avibactam'] = { name: 'Ceftazidima-Avibactam', via: 'EV', auth: true,
+  cols: ['RN prematuro, 26 a menos de 31 semanas de EPM', 'RN prematuro, 31 a 44 semanas de EPM', 'RN prematuro, más de 44 y menos de 53 semanas de EPM', 'RN de término, hasta 28 días de vida', 'RN de término, más de 28 días de vida a menos de 3 meses', 'RN de término, de 3 a 6 meses'],
+  noSel: 'La tabla cubre prematuros de 26 a menos de 53 semanas de EPM y RN de término hasta 6 meses.',
+  sel: function (g, eg, dv, epm) { if (eg < 37) return epm < 26 ? -1 : (epm < 31 ? 0 : (epm <= 44 ? 1 : (epm < 53 ? 2 : -1))); return dv <= 28 ? 3 : (dv < 90 ? 4 : (dv <= 180 ? 5 : -1)); },
+  regs: [{ label: 'Dosis habitual', t: [ac(25, 12), ac(25, 8), ac(37.5, 8), ac(25, 8), ac(37.5, 8), ac(50, 8)] }],
+  obs: [['Dosis en base a ceftazidima + avibactam', 'La dosis indicada corresponde a ceftazidima.'], ['Tratamiento empírico inicial', 'Si el paciente está colonizado por KPC+ con hemocultivo positivo a BGN, consultar a Infectología.'], ['Administración', 'Pasar en 3 h.'], ['Insuficiencia renal, ECMO y hepática', 'Renal: ajusta, sin datos neonatales; consultar al farmacéutico. ECMO: no ajusta. Hepática: no ajusta.']] };
+ABX['ceftolozano-tazobactam'] = { name: 'Ceftolozano-Tazobactam', via: 'EV', auth: true, regs: [{ label: 'Dosis habitual', t: [ac(30, 8)] }],
+  obs: [['Dosis definida desde', 'Más de 32 semanas de EG y más de 7 días de vida. Consultar la dosis para neumonía (NMN).'], ['Dosis en base a ceftolozano-tazobactam', 'Pasar en 3 h.'], ['Insuficiencia renal y hepática', 'Renal: sin datos neonatales; en adultos ajusta con clearance < 50, consultar. Hepática: no ajusta.']] };
+ABX['ceftriaxona'] = { name: 'Ceftriaxona', via: 'EV-IM', regLabel: 'Indicación', epmWarn: [41, 'No recomendada en neonatos prematuros de menos de 41 semanas de EPM (EG + EPN).'], regs: [
+  { label: 'Sepsis', t: [ac(50, 24), ac(50, 24), ac(50, 24), ac(50, 24), ac(50, 24), ac([50, 80], 24)] },
+  { label: 'Meningitis', t: [ac(100, 24)] }],
+  obs: [['Limitar el uso en RN', 'Evitar en pacientes con hiperbilirrubinemia.'], [ABX_IR.replace(': ', ''), 'No ajustar, excepto con insuficiencia renal + hepática: consultar al farmacéutico. Insuficiencia hepática: no ajusta.']] };
+ABX['cefuroxima'] = { name: 'Cefuroxima', via: 'EV-IM', regs: [{ label: 'Dosis habitual', t: [ac(50, 12), ac(50, 12), ac(50, 8), ac(50, 8), ac(50, 8), ac(50, 8)] }],
+  obs: [['Meningitis', 'No se recomienda en meningitis.'], [ABX_IR + 'sin datos neonatales', 'Ajustar a partir de clearance < 20. Considerar ampliar el intervalo. Insuficiencia hepática: no ajusta.']] };
+ABX['ciprofloxacina'] = { name: 'Ciprofloxacina', via: 'EV-VO', regs: [{ label: 'Dosis habitual', t: [ac(10, 24), ac(10, 12), ac(10, 12), ac(10, 12), ac(10, 12), ac([10, 15], 12)] }],
+  obs: [['Fibrosis quística (FQP)', 'Dosis de 20 mg/kg cada 12 h.'], [ABX_IR + 'sin datos neonatales', 'Consultar. Insuficiencia hepática: no ajusta.']] };
+ABX['claritromicina'] = { name: 'Claritromicina', via: 'EV-VO', regs: [{ label: 'Dosis habitual', t: [ac(7.5, 12)] }],
+  obs: [[ABX_IR + 'sin datos neonatales', 'Consultar. En adultos ajusta. Insuficiencia hepática: ajusta solo si hay insuficiencia renal.']] };
+ABX['colistina'] = { name: 'Colistina', via: 'EV', regs: [{ label: 'Dosis habitual', t: [ac(1.7, 8)] }],
+  obs: [['Dosis expresada como colistina base', ''], [ABX_IR + 'sin datos neonatales', 'Consultar. Insuficiencia hepática: no ajusta.']] };
+ABX['daptomicina'] = { name: 'Daptomicina', via: 'EV', auth: true, regs: [{ label: 'Dosis habitual', t: [ac(6, 12), ac(6, 12), ac(6, 12), ac(6, 12), ac(6, 12), ac([8, 10], 24)] }],
+  obs: [[ABX_IR + 'sin datos neonatales', 'Consultar. Insuficiencia hepática: precaución, consultar.']] };
+ABX['ertapenem'] = { name: 'Ertapenem', via: 'EV', regs: [{ label: 'Dosis habitual', t: [ac(15, 12)] }],
+  obs: [[ABX_IR + 'sin datos neonatales', 'En adultos ajusta a partir de clearance < 30. Insuficiencia hepática: no ajusta.']] };
+ABX['estreptomicina'] = { name: 'Estreptomicina', via: 'EV-IM', regLabel: 'Grupo', regs: [
+  { label: 'Neonatos: 10 a 20 mg/kg/día, una vez al día', cols: ['neonatos'], sel: function () { return 0; }, t: [ac([10, 20], 24)] },
+  { label: 'Lactantes: 20 a 30 mg/kg/día, dividido cada 12 h', cols: ['lactantes'], sel: function () { return 0; }, t: [ac([10, 15], 12)] }],
+  obs: [['Medicamento de alto riesgo', 'Requiere doble chequeo desde la prescripción hasta la administración. Máxima precaución.'], ['Monitorización', 'Requiere monitorización de niveles plasmáticos siempre que sea factible realizarla en la institución. Separar al menos 30 min de un antibiótico betalactámico.'], ['Insuficiencia renal y hepática', 'Ajusta en insuficiencia renal con clearance de creatinina menor a 50 ml/min, por frecuencia de administración. Evitar en insuficiencia renal grave. En insuficiencia hepática no ajusta.'], ['Administración IM', 'Concentración de administración de 200 a 500 mg/ml. Reconstituir con agua para inyectables y rotar el sitio de administración.'], ['Fuente de la dosis', 'Vademécum 2019.']] };
+ABX['ganciclovir'] = { name: 'Ganciclovir', via: 'EV', regs: [{ label: 'Dosis habitual', t: [ac(6, 12)] }],
+  obs: [['Precauciones hematológicas', 'No recomendado con menos de 25000 plaquetas, menos de 500 neutrófilos o Hb < 8. Reducir la dosis a la mitad si los neutrófilos son menores a 500. Monitorear laboratorio.'], [ABX_IR + 'sin datos neonatales', 'Pediatría ajusta a partir de clearance < 50. Insuficiencia hepática: no ajusta.']] };
+ABX['imipenem'] = { name: 'Imipenem', via: 'EV-IM', regs: [{ label: 'Dosis habitual', t: [function (dv) { return dv < 7 ? ac(25, 24) : ac(25, 12); }, ac(25, 12), ac(25, 8), ac(25, 12), ac(25, 8), ac(25, 6)] }],
+  obs: [['Priorizar meropenem', ''], [ABX_IR + 'sin datos neonatales', 'Considerar ajustar. No hay información suficiente para recomendar la dosis en menores de 3 meses o con creatinina sérica > 2 mg/dl. Insuficiencia hepática: no ajusta.']] };
+ABX['isoniazida'] = { name: 'Isoniazida', via: 'EV-VO', auth: true, regs: [{ label: 'Dosis habitual', t: [ac(10, 24)] }],
+  obs: [['Requiere monitoreo estricto', 'Profilaxis con piridoxina 1 a 2 mg/kg.'], ['Transaminasas', 'Si superan de 3 a 5 veces el límite superior normal: suspender.'], ['Insuficiencia renal y hepática', 'Renal: no ajusta. Hepática: contraindicado en insuficiencia hepática aguda de cualquier etiología; consultar.']] };
+ABX['levofloxacina'] = { name: 'Levofloxacina', via: 'EV', auth: true, regs: [{ label: 'Dosis habitual', t: [ac(10, 12)] }],
+  obs: [['Insuficiencia renal y hepática', 'Renal: pediatría ajusta con clearance < 30. Hepática: no ajusta.']] };
+ABX['oseltamivir'] = { name: 'Oseltamivir', via: 'VO',
+  cols: ['EG menor a 38 semanas', 'EG de 38 a 40 semanas', 'EG mayor a 40 semanas'],
+  sel: function (g, eg) { return eg < 38 ? 0 : (eg <= 40 ? 1 : 2); },
+  regs: [{ label: 'Dosis habitual', t: [ac(1, 12), ac(1.5, 12), ac(3, 12)] }],
+  obs: [['Profilaxis', 'No se recomienda profilaxis.'], ['Insuficiencia renal y hepática', 'Renal: ajusta, sin datos neonatales; consultar. Hepática: no ajusta.']] };
+ABX['rifampicina'] = { name: 'Rifampicina', via: 'EV-VO', regLabel: 'Indicación', regs: [
+  { label: 'Sepsis', t: [NN, ac(10, 24), ac(10, 24), ac(10, 24), ac(10, 24), ac(10, 12)] },
+  { label: 'Meningitis', t: [NN, ac(10, 24), ac(10, 12), ac(10, 24), ac(10, 12), ac(10, 12)] }],
+  obs: [['Insuficiencia renal y hepática', 'Renal: no ajusta. Hepática: precaución, consultar.']] };
+ABX['teicoplanina'] = { name: 'Teicoplanina', via: 'EV-IM', regLabel: 'Etapa', regs: [
+  { label: 'Dosis de carga', t: [ac(16, 24)] },
+  { label: 'Mantenimiento', t: [ac(8, 24), ac(8, 24), ac(8, 24), ac(8, 24), ac(8, 24), ac(10, 24)] }],
+  obs: [['Mayores de 2 meses', 'Las primeras 3 dosis son de 10 mg/kg cada 12 h y luego 10 mg/kg cada 24 h.'], [ABX_IR + 'ajusta, sin datos neonatales', 'Consultar. Insuficiencia hepática: no ajusta.']] };
+ABX['trimetoprima-sulfametoxazol'] = { name: 'Trimetoprima-sulfametoxazol', via: 'EV-VO', regLabel: 'Indicación', epmWarn: [48, 'No recomendado con menos de 48 semanas de EPM.'], regs: [
+  { label: 'Infección urinaria', t: [NN, NN, NN, NN, ac(5, 12), ac(5, 12)] },
+  { label: 'Infección severa', t: [NN, NN, NN, NN, ac([2, 3], 6), ac([2, 3], 6)] },
+  { label: 'Neumonía por Pneumocystis jirovecii (PJP)', t: [NN, NN, NN, NN, ac([3.75, 5], 6), ac([3.75, 5], 6)] }],
+  obs: [['Dosis en base a trimetoprima', 'La dosis indicada corresponde a trimetoprima.'], ['Insuficiencia renal y hepática', 'Renal: ajusta; insuficiencia renal grave contraindicado, sin datos neonatales; consultar. DP, HD y TRRC ajusta. Hepática: grave contraindicado.']] };
+ABX['voriconazol'] = { name: 'Voriconazol', via: 'EV-VO', auth: true, regs: [{ label: 'Dosis habitual', t: [ac(8, 12)] }],
+  obs: [['Monitoreo terapéutico de la droga', 'Requiere monitoreo de niveles. Muestras de laboratorio solo los miércoles y viernes. Consultar al farmacéutico.'], ['Insuficiencia renal y hepática', 'Renal: no usar vía EV, evaluar riesgo/beneficio; consultar. Hepática: precaución, consultar.']] };
+ABX['zidovudina'] = { name: 'Zidovudina', via: 'EV-VO',
+  cols: ['EG menor a 30 semanas, de 0 a 4 semanas de vida', 'EG menor a 30 semanas, de 4 a 6 semanas de vida', 'EG de 30 a menos de 35 semanas, de 0 a 2 semanas de vida', 'EG de 30 a menos de 35 semanas, de 2 a 6 semanas de vida', 'EG de 35 semanas o más, de 0 a 6 semanas de vida'],
+  noSel: 'La tabla cubre hasta las 6 semanas de vida. Con alta sospecha de infección (más de 8 a 10 semanas si EG < 30, más de 6 a 8 si EG de 30 a 35, más de 4 si EG ≥ 35) se usa la dosis de tratamiento: 12 mg/kg cada 12 h.',
+  sel: function (g, eg, dv) { var wk = dv / 7; if (eg < 30) return wk < 4 ? 0 : (wk <= 6 ? 1 : -1); if (eg < 35) return wk < 2 ? 2 : (wk <= 6 ? 3 : -1); return wk <= 6 ? 4 : -1; },
+  regs: [{ label: 'Dosis habitual', t: [function (dv, eg, epm, via) { return via === 'EV' ? ac(1.5, 12) : ac(2, 12); }, function (dv, eg, epm, via) { return via === 'EV' ? ac(2, 12) : ac(3, 12); }, function (dv, eg, epm, via) { return via === 'EV' ? ac(1.5, 12) : ac(2, 12); }, function (dv, eg, epm, via) { return via === 'EV' ? ac(2, 12) : ac(3, 12); }, function (dv, eg, epm, via) { return via === 'EV' ? ac(3, 12) : ac(4, 12); }] }],
+  obs: [['RN de riesgo mediano y alto', 'Terapia combinada. Ver recomendaciones de VIH perinatal.'], ['Precaución', 'Recuento de granulocitos < 1000 cél/mm³ o Hb < 9,5 g/dl: consultar a Infectología.'], ['Alta sospecha de infección', 'Con más de 8 a 10 semanas de vida (EG < 30), más de 6 a 8 semanas (EG 30 a 35) o más de 4 semanas (EG ≥ 35): dosis de tratamiento de 12 mg/kg cada 12 h.'], ['Insuficiencia renal y hepática', 'Renal: ajusta con clearance < 10 ml/min (pediatría). Hepática: puede requerir ajuste; consultar.']] };
+Object.keys(ABX).forEach(function (k) { CALC[k] = abxDef(k); });
+/* ---- Profilaxis antibiótica prequirúrgica (Tabla Garrahan 2026, págs. 10 a 14) ---- */
+var PROQ = [];
+function pq(grp, cls, inf, items) { items.forEach(function (x) { x.grp = grp; x.cls = cls; x.inf = inf; PROQ.push(x); }); }
+function pi(n, ger, a1, a2, d, o) { var r = { n: n, ger: ger, a1: a1, a2: a2, d: d, obs: 'Única dosis' }; if (o) for (var k in o) r[k] = o[k]; return r; }
+var CF = 'Cefalotina', CZ = 'Cefazolina', AS = 'Ampicilina-sulbactam';
+var PQ_POST = { d: 50, h: 8, txt: 'Y luego 50 mg/kg cada 8 h. Solo 2 dosis postquirúrgicas.' };
+pq('Piel y tejido celular subcutáneo', 'Limpia', '1 %', [
+  pi('Partes blandas y pared', 'S. aureus', CF, CZ, 50), pi('Escarectomía', 'S. aureus', CF, CZ, 50), pi('Biopsia de ganglio', 'S. aureus', CF, CZ, 50), pi('Exéresis tumoral', 'S. aureus', CF, CZ, 50)]);
+pq('Cabeza y cuello (sin apertura mucosa)', 'Limpia', '1 %', [pi('Fractura mandibular o de cráneo', 'S. aureus, S. epidermidis', CF, CZ, 50)]);
+pq('Oftalmología', 'Limpia', '1 %', [
+  pi('Glaucoma', 'Estreptococo', CF, CZ, 50), pi('Enucleación', 'S. aureus, S. epidermidis', CF, CZ, 50), pi('Cataratas', '', CF, CZ, 50),
+  pi('Ablación láser', '', '', '', null, { noProf: true, obs: 'No requiere profilaxis antibiótica' })]);
+pq('Neurocirugía', 'Limpia', '1 %', [
+  pi('Craneotomía, laminectomía y mielomeningocele (MMC) abierto o cerrado de menos de 24 h', 'S. aureus, S. epidermidis', CF, CZ, 50),
+  pi('Fractura abierta de cráneo', 'S. aureus, S. epidermidis', CF, CZ, 50, { obs: 'Prolongar 3 a 5 días' })]);
+pq('Neurocirugía', 'Limpia', '5 %', [
+  pi('MMC abierto de más de 24 h', '', 'Cefuroxima', '', 100), pi('Derivación ventriculoperitoneal (shunt o prótesis)', 'S. aureus, estreptococo', 'Cefuroxima', '', 50)]);
+pq('Ortopedia', 'Limpia', '5 %', [
+  pi('Fracturas no expuestas', 'S. aureus, S. epidermidis, Haemophilus', CF, 'Clindamicina', 50, { d2: 10 }),
+  pi('Columna', 'S. aureus, S. epidermidis, Haemophilus', CF, '', 50), pi('Amputación', 'S. aureus, S. epidermidis, Haemophilus', CF, '', 50),
+  pi('Colocación de material protésico', 'S. aureus, S. epidermidis, Haemophilus', CF, '', 50), pi('Biopsia ósea', 'S. aureus, S. epidermidis, Haemophilus', CF, '', 50), pi('PAMO', 'S. aureus, S. epidermidis, Haemophilus', CF, '', 50)]);
+pq('Abdominal', 'Limpia', '5 %', [
+  pi('Hernia inguinal', 'S. aureus, S. epidermidis, Haemophilus', CF, '', 50), pi('Biopsia hepática', 'S. aureus, S. epidermidis, Haemophilus', CF, '', 50),
+  pi('Esplenectomía', 'S. aureus, S. epidermidis, Haemophilus', CF, '', 50), pi('Gastrosquisis con cierre primario', 'S. aureus, S. epidermidis, Haemophilus', CF, '', 50)]);
+var CARD_EXC = { n: 'Vancomicina', d: 15, txt: 'Excepción: paciente colonizado o con antecedentes de infección por S. aureus. Dosis prequirúrgica de cefalotina 50 mg/kg + vancomicina 15 mg/kg, única dosis.' };
+pq('Cardiovascular', 'Limpia', '5 %', [
+  pi('Cerradas', 'S. aureus, S. epidermidis', CF, '', 50, { extra: CARD_EXC }), pi('Cerradas con infección previa por S. aureus', 'S. aureus, hemocultivos positivos previos', CF, '', 50, { extra: CARD_EXC }),
+  pi('Abiertas (CEC)', 'S. aureus, S. epidermidis', CF, '', 50, { extra: CARD_EXC }), pi('ECMO neonatal', 'S. aureus, S. epidermidis', CF, '', 50, { extra: CARD_EXC })]);
+pq('Cabeza y cuello (con apertura mucosa)', 'Limpia/contaminada', '5 a 15 %', [
+  pi('Atresia de coanas', 'S. aureus', CF, '', 50),
+  pi('Traqueotomía', 'Estreptococo, anaerobios', AS, '', [50, 100], { next: PQ_POST, obs: '' }), pi('Cuerdas vocales', 'Estreptococo, anaerobios', AS, '', [50, 100], { next: PQ_POST, obs: '' }),
+  pi('Tumor nasolabial o de cavidad oral', 'Estreptococo, anaerobios', AS, '', [50, 100], { next: PQ_POST, obs: '' }),
+  pi('Distracción mandibular (piel y tejido óseo)', 'S. aureus', CF, '', 50)]);
+pq('Neurocirugía', 'Limpia/contaminada', '5 a 15 %', [
+  pi('Transesfenoidal y otras cirugías por vía mucosa sinusal u oral', 'Estreptococo, anaerobios', AS, '', [50, 100], { next: { d: 50, h: 8, txt: 'Y luego 50 mg/kg cada 8 h.' }, obs: '' })]);
+var PQ_PUL = { d: 20, h: 8, txt: 'Y luego 20 mg/kg cada 8 h. Solo 2 dosis postquirúrgicas.' }, PQ_PLEU = 'La colocación y la permanencia de drenaje pleural no tienen recomendación de profilaxis.';
+pq('Pulmonar', 'Limpia/contaminada', '5 a 15 %', [
+  pi('Lobectomía o neumonectomía', 'S. aureus, S. epidermidis, S. pneumoniae', CF, '', 50, { next: PQ_PUL, obs: PQ_PLEU }), pi('Biopsia pulmonar', '', CF, '', 50, { next: PQ_PUL, obs: PQ_PLEU }),
+  pi('Hernia diafragmática congénita (HDC)', 'S. aureus, S. epidermidis', CF, '', 50, { next: PQ_PUL, obs: PQ_PLEU }), pi('Tumor de mediastino', 'S. aureus, S. epidermidis', CF, '', 50, { next: PQ_PUL, obs: PQ_PLEU })]);
+pq('Abdominal', 'Limpia/contaminada', '5 a 15 %', [
+  pi('Cesárea', 'S. aureus, S. epidermidis', CF, '', null, { fixed: '1 g', next: { txt: 'Y luego 1 dosis postquirúrgica.' }, obs: '' }),
+  pi('Atresia de esófago', 'S. aureus, S. epidermidis', CF, '', 50, { next: PQ_PUL, obs: '' }), pi('Gastrostomía', 'S. aureus, S. epidermidis', CF, '', 50, { next: PQ_PUL, obs: '' }),
+  pi('Atresia intestinal (anastomosis entérica u ostomías)', 'BGN, anaerobios', AS, '', 50, { next: PQ_POST, obs: '' }), pi('Biliar o pancreática', 'BGN, anaerobios', AS, '', 50, { next: PQ_POST, obs: '' }),
+  pi('Ovarectomía', 'BGN, anaerobios', AS, '', 50, { next: PQ_POST, obs: '', cont: true }), pi('Biopsia rectal', 'BGN, anaerobios', AS, '', 50, { next: PQ_POST, obs: '', cont: true }),
+  pi('Anoplastía o descenso de colon', 'BGN, anaerobios', AS, '', 50, { next: PQ_POST, obs: '', cont: true }), pi('Endoscopía digestiva', 'BGN, anaerobios', AS, '', 50, { next: PQ_POST, obs: '', cont: true }),
+  pi('Gastrosquisis con sufrimiento de asas intestinales', 'BGN, anaerobios', AS, '', 50, { next: { txt: 'Y luego 5 días de tratamiento.' }, obs: '', cont: true })]);
+pq('Urológicas', 'Limpia/contaminada', '5 a 15 %', [
+  pi('Reflujo', 'S. aureus, S. epidermidis', CF, '', 50, { obs: '' }), pi('Ureterostomía', 'S. aureus, S. epidermidis', CF, '', 50, { obs: '' }), pi('Biopsia renal', 'S. aureus, S. epidermidis', CF, '', 50, { obs: '' })]);
+pq('Abdominal', 'Contaminada', '15 a 40 %', [
+  pi('Gástrica por hemorragia, úlcera o rotura', 'Enterococo', AS, '', [50, 100], { next: PQ_POST, obs: '' }), pi('NEC no perforada', 'BGN, anaerobios', AS, '', [50, 100], { next: PQ_POST, obs: '' })]);
+pq('Abdominal', 'Sucia', '40 a 60 %', [
+  pi('Cierre de fístula vesico-rectal', 'BGN, anaerobios', AS, '', 50, { next: { d: 50, h: 8, txt: 'Y luego 50 mg/kg cada 8 h por 2 dosis.' }, obs: '' }),
+  pi('Cirugía de colon-recto o cierre de ostomías', 'BGN, anaerobios', AS, '', 50, { next: { d: 50, h: 8, txt: 'Y luego 50 mg/kg cada 8 h por 2 dosis.' }, obs: '' }),
+  pi('NEC perforada', 'BGN, anaerobios', 'Piperacilina-tazobactam', '', 100, { obs: 'Tratamiento' })]);
+CALC['profilaxis-prequirurgica'] = { proc: '0' };
+function proqForm() {
+  var f = '<div class="card"><h3>Datos</h3><div class="field"><label for="c-profilaxis-prequirurgica-proc">Tipo de cirugía</label><div class="box"><select id="c-profilaxis-prequirurgica-proc" data-calc="profilaxis-prequirurgica.proc">', last = '';
+  PROQ.forEach(function (x, i) { var lab = x.grp + ' · ' + x.cls; if (lab !== last) { if (last) f += '</optgroup>'; f += '<optgroup label="' + lab + '">'; last = lab; } f += '<option value="' + i + '">' + x.n + '</option>'; });
+  return f + '</optgroup></select></div></div><span class="hint">Se usa el peso del paciente. Las dosis son en mg/kg.</span></div>';
+}
+function proqOut(w, need) {
+  if (need.length) return missing(need);
+  var x = PROQ[Number(CALC['profilaxis-prequirurgica'].proc) || 0], h = '';
+  function mg(d) { var v = Array.isArray(d) ? d : [d]; return v.length > 1 ? fmt(v[0] * w, 1) + ' a ' + fmt(v[1] * w, 1) : fmt(v[0] * w, v[0] * w < 10 ? 2 : 1); }
+  function kg(d) { return Array.isArray(d) ? fmt(d[0], 0) + ' a ' + fmt(d[1], 0) : fmt(d, d % 1 ? 1 : 0); }
+  if (x.noProf) return alertBox('info', x.n + ': no requiere profilaxis antibiótica', 'Clase de herida: ' + x.cls + ' (' + x.inf + ' de infección).') + proqTail();
+  var dosis = x.fixed ? x.fixed : mg(x.d) + ' mg';
+  h += headline('Profilaxis · ' + x.a1.toLowerCase(), x.fixed ? '1' : mg(x.d), x.fixed ? 'g' : 'mg', x.fixed ? 'Dosis fija de la tabla' : kg(x.d) + ' mg/kg × ' + fmt(w, 3) + ' kg · ' + (x.next && x.next.d ? 'primera dosis, antes de la cirugía' : (x.obs === 'Tratamiento' ? 'tratamiento' : 'antes de la cirugía')), 'hero');
+  h += '<div class="card"><h3>' + x.n + '</h3>' + row('Clase de herida', x.cls, '') + row('Riesgo de infección', x.inf, '')
+    + row('1ª elección', x.a1, '', true) + row('Dosis', x.fixed ? x.fixed : kg(x.d), x.fixed ? '' : 'mg/kg', true) + (x.fixed ? '' : row('Cantidad', dosis, '', true));
+  if (x.a2) h += row('2ª elección', x.a2, '') + row('Dosis de la 2ª elección', kg(x.d2 || x.d), 'mg/kg (' + mg(x.d2 || x.d) + ' mg)');
+  if (x.next && x.next.d) h += row('Dosis siguientes', kg(x.next.d), 'mg/kg cada ' + x.next.h + ' h (' + mg(x.next.d) + ' mg)');
+  h += '<span class="hint">' + (x.next ? x.next.txt + ' ' : '') + ((!x.next && (x.obs === 'Única dosis' || !x.obs)) ? 'Dosis única.' : '') + (x.cont ? ' Fila sin datos propios en la tabla: se tomó la continuación de la celda anterior (atresia intestinal); verificar.' : '') + '</span></div>';
+  if (x.extra) h += alertBox('warning', 'Excepción', x.extra.txt + ' Vancomicina: ' + fmt(x.extra.d, 0) + ' mg/kg = ' + mg(x.extra.d) + ' mg.');
+  if (x.ger) h += alertBox('info', 'Gérmenes involucrados', x.ger + '.');
+  if (x.obs && x.obs !== 'Única dosis' && x.obs !== 'Tratamiento') h += alertBox('info', 'Observación', x.obs);
+  if (x.obs === 'Tratamiento') h += alertBox('warning', 'Tratamiento, no profilaxis', 'En NEC perforada la tabla indica piperacilina-tazobactam 100 mg/kg como tratamiento.');
+  return h + proqTail();
+}
+function proqTail() {
+  return alertBox('info', 'Recomendaciones generales', 'No prolongar la profilaxis más de 24 h, salvo la indicación propia de cada cirugía. Las dosis postquirúrgicas empiezan entre 6 y 12 h después de terminar la cirugía. Dosis intraquirúrgica: indicarla si la cirugía se prolonga más de 4 a 6 h. En cirugía videoasistida, usar el mismo esquema que en la convencional.')
+    + alertBox('info', 'Cuándo no se usa profilaxis', 'No se recomienda antibiótico para colocar, mantener o retirar drenajes y catéteres centrales, ni en pacientes sondados como prevención de infección urinaria.')
+    + alertBox('info', 'Procedimientos urológicos', 'Antes de cualquier procedimiento urológico quirúrgico o endoscópico, tomar urocultivo. Con urocultivo positivo, completar el tratamiento y confirmar la negativización antes del procedimiento. Si no se puede postergar, iniciar el antibiótico adecuado al cultivo, operar luego de 72 h y dar una dosis EV antes de la inducción.')
+    + alertBox('info', 'Fuente', 'Profilaxis antibiótica prequirúrgica en neonatología 2026, Hospital J.P. Garrahan. Verificar la dosis antes de indicar.');
+}
+/* ===== Profilaxis antimicrobiana (págs. 8-9 de la tabla 2026) ===== */
+var PROF = [
+  { n: 'Descolonización SAMR-SAMS', ind: 'Todos los pacientes prequirúrgicos de cirugía cardiovascular, neurocirugía, cirugía ortopédica con colocación de material protésico (columna u otra), y pacientes con antecedentes de infección por S. aureus.',
+    txt: [['Mupirocina 2 %', 'En fosas nasales cada 8 h, más baño de clorhexidina, durante 5 días antes de la cirugía.']],
+    dos: [{ l: 'Cefalotina (paciente colonizado o con antecedentes de SAMR)', d: 50, u: 'mg/kg', f: 'única dosis, prequirúrgica' }, { l: 'Vancomicina (paciente colonizado o con antecedentes de SAMR)', d: 15, u: 'mg/kg', f: 'única dosis, prequirúrgica' }],
+    obs: 'Si recibió mupirocina dentro de los 7 días de la cirugía o procedimiento, no repetir.' },
+  { n: 'Descolonización intestinal selectiva (pseudo-obstrucción intestinal crónica)', ind: 'Síndrome de pseudo-obstrucción intestinal crónica. Iniciar la profilaxis al inicio de la nutrición enteral trófica y continuar mensual.',
+    dos: [{ l: 'Rifaximina', d: 15, u: 'mg/kg/dosis', f: 'cada 12 h durante 5 días' }] },
+  { n: 'Profilaxis neonatal de infección materna gonocócica no tratada', ind: 'Recién nacido de madre con infección gonocócica no tratada.',
+    dos: [{ l: 'Ceftriaxona EV-IM', d: 50, u: 'mg/kg', f: 'dosis única diaria', max: 250 }, { l: 'Alternativa: cefotaxima EV-IM', d: 100, u: 'mg/kg', f: 'dosis única diaria', alt: true }] },
+  { n: 'Profilaxis de ITU en menor de 1 mes', ind: 'Hidronefrosis prenatal; dilatación ureteral y pielocalicial; reflujo vesico-ureteral grave (grado 3-4-5); mielomeningocele y pacientes con antecedentes de ITU hasta la cistouretrografía.',
+    dos: [{ l: 'Cefalexina', d: 25, u: 'mg/kg/día', f: 'dosis única diaria' }] },
+  { n: 'Profilaxis de ITU en mayor de 1 mes', ind: 'Hidronefrosis prenatal; dilatación ureteral y pielocalicial; reflujo vesico-ureteral grave (grado 3-4-5); mielomeningocele y pacientes con antecedentes de ITU hasta la cistouretrografía.',
+    dos: [{ l: 'Trimetoprima-sulfametoxazol (TMS)', d: 2, u: 'mg/kg/día', f: 'dosis única diaria' }], obs: 'La tabla no aclara si los 2 mg/kg/día corresponden a trimetoprima; confirmar con farmacia.' },
+  { n: 'Profilaxis de Pneumocystis jirovecii (mayor de 1 mes)', ind: 'Mayores de 1 mes.',
+    dos: [{ l: 'TMS VO', d: 5, u: 'mg/kg/día', f: 'en días alternos: lunes, miércoles y viernes' }], obs: 'La tabla no aclara si los 5 mg/kg/día corresponden a trimetoprima; confirmar con farmacia.' },
+  { n: 'Profilaxis de asplenia', ind: 'Pacientes con asplenia.',
+    dos: [{ l: 'Ampicilina EV', d: 10, u: 'mg/kg/dosis', f: 'cada 12 h' }, { l: 'Alternativa: amoxicilina VO', d: 10, u: 'mg/kg/dosis', f: 'cada 12 h', alt: true }] },
+  { n: 'Profilaxis de candidiasis en prematuros menores de 1000 g', ind: 'Prematuros menores de 1000 g.',
+    dos: [{ l: 'Fluconazol', d: 3, u: 'mg/kg', f: 'bisemanal (2 veces por semana) durante 45 días' }], warn: 'Usar solo si la prevalencia de candidiasis en la UCIN es mayor al 5 %.' },
+  { n: 'Candidiasis en ECMO prolongado', ind: 'Pacientes en ECMO prolongado.',
+    dos: [{ l: 'Fluconazol, día 1', d: 12, u: 'mg/kg/día', f: 'primer día' }, { l: 'Fluconazol, desde el día 2', d: 6, u: 'mg/kg/día', f: 'hasta la salida de ECMO' }] },
+  { n: 'Estudio por imágenes con contraste de patología intestinal o fístula rectal', ind: 'Colon por enema o tránsito intestinal, cistouretrografía con fístula vesico-rectal o vagino-rectal.',
+    dos: [{ l: 'Ampicilina-sulbactam (paciente con 3 días o menos de internación): dosis previa', d: 50, u: 'mg/kg/dosis', f: 'antes del procedimiento' }, { l: 'Ampicilina-sulbactam: una dosis posterior', d: 50, u: 'mg/kg/dosis', f: 'dentro de las 12 h posteriores al procedimiento' },
+      { l: 'Piperacilina-tazobactam: dosis previa', d: 100, u: 'mg/kg/dosis', f: 'antes del procedimiento', alt: true }, { l: 'Piperacilina-tazobactam: 2 dosis posteriores', d: 100, u: 'mg/kg/dosis', f: 'después del procedimiento', alt: true }],
+    obs: 'La tabla indica ampicilina-sulbactam para pacientes con 3 días o menos de internación y piperacilina-tazobactam en el renglón siguiente, sin aclarar el criterio de elección. Definir con Infectología.' },
+  { n: 'Profilaxis secundaria de HSV', ind: 'Profilaxis secundaria de infección por virus herpes simple.',
+    dos: [{ l: 'Aciclovir VO', d: 20, u: 'mg/kg/dosis', f: 'cada 8 h durante 6 meses' }], obs: 'La tabla dice "20 c/8" sin unidad; se interpretó como 20 mg/kg/dosis cada 8 h. Verificar con farmacia.' }
+];
+CALC['profilaxis-antimicrobiana'] = { sit: '0' };
+function profForm() {
+  var f = '<div class="card"><h3>Datos</h3><div class="field"><label for="c-profilaxis-antimicrobiana-sit">Situación</label><div class="box"><select id="c-profilaxis-antimicrobiana-sit" data-calc="profilaxis-antimicrobiana.sit">';
+  PROF.forEach(function (x, i) { f += '<option value="' + i + '">' + x.n + '</option>'; });
+  return f + '</select></div></div><span class="hint">Se usa el peso del paciente.</span></div>';
+}
+function profOut(w, need) {
+  if (need.length) return missing(need);
+  var x = PROF[Number(CALC['profilaxis-antimicrobiana'].sit) || 0], h = '', main = x.dos[0];
+  function q(d) { var v = d.d * w; if (d.max && v > d.max) v = d.max; return v; }
+  h += headline(main.l.split(' (')[0].split(':')[0], fmt(q(main), q(main) < 10 ? 2 : 1), 'mg', main.d + ' ' + main.u + ' × ' + fmt(w, 3) + ' kg · ' + main.f, 'hero');
+  h += '<div class="card"><h3>' + x.n + '</h3>';
+  if (x.txt) x.txt.forEach(function (t) { h += row(t[0], t[1], ''); });
+  x.dos.forEach(function (d) { var v = d.d * w, cap = d.max && v > d.max; h += row(d.l, fmt(cap ? d.max : v, (cap ? d.max : v) < 10 ? 2 : 1), 'mg (' + d.d + ' ' + d.u + ', ' + d.f + ')', !d.alt); });
+  h += '<span class="hint">' + x.ind + (x.dos.some(function (d) { return d.max && d.d * w > d.max; }) ? ' Se aplicó el máximo de la tabla (250 mg/día).' : '') + '</span></div>';
+  if (x.warn) h += alertBox('warning', 'Condición de uso', x.warn);
+  if (x.obs) h += alertBox('info', 'Observación', x.obs);
+  return h + alertBox('info', 'Fuente', 'Profilaxis antimicrobiana en neonatología 2026, Hospital J.P. Garrahan. Verificar la dosis antes de indicar.');
+}
+/* ===== Profilaxis VIH ===== */
+var HIVD = ['Zidovudina (AZT)', 'Lamivudina (3TC)', 'Nevirapina', 'Raltegravir'];
+CALC['profilaxis-vih'] = { drug: '0', via: 'EV' };
+function hivForm() {
+  var f = '<div class="card"><h3>Datos</h3><div class="field"><label for="c-profilaxis-vih-drug">Antirretroviral</label><div class="box"><select id="c-profilaxis-vih-drug" data-calc="profilaxis-vih.drug">';
+  HIVD.forEach(function (n, i) { f += '<option value="' + i + '">' + n + '</option>'; });
+  f += '</select></div></div><div data-show="profilaxis-vih.drug=0"><div class="field"><label for="c-profilaxis-vih-via">Vía de administración</label><div class="box"><select id="c-profilaxis-vih-via" data-calc="profilaxis-vih.via"><option value="EV">Endovenosa (EV)</option><option value="VO">Oral (VO)</option></select></div></div></div>';
+  return f + '<span class="hint">Se usan el peso, la edad gestacional y los días de vida del paciente.</span></div>';
+}
+function hivOut(w, need) {
+  var C = CALC['profilaxis-vih'], di = Number(C.drug) || 0, eg = num(P.weeks), dv = num(P.life), g = num(P.weight);
+  if (eg === null) need.push('edad gestacional (semanas)');
+  if (dv === null) need.push('días de vida');
+  if (need.length) return missing(need);
+  var sem = dv / 7, h = '', nm = HIVD[di], dose = null, per = '', extra = '', unit = 'mg/kg/dosis', fixedMg = null, freq = 'cada 12 h';
+  var noData = function (t) { return alertBox('warning', 'La tabla no tiene dosis para este paciente', t + ' Consultar a Infectología.'); };
+  if (di === 0) {
+    var ev = C.via === 'EV';
+    if (eg < 30) { if (sem <= 4) { dose = ev ? 1.5 : 2; per = '0 a 4 semanas'; } else if (sem <= 6) { dose = ev ? 2 : 3; per = '4 a 6 semanas'; } extra = 'Con más de 8 a 10 semanas de vida y alta sospecha de infección, usar dosis de tratamiento cada 12 h.'; }
+    else if (eg < 35) { if (sem <= 2) { dose = ev ? 1.5 : 2; per = '0 a 2 semanas'; } else if (sem <= 6) { dose = ev ? 2 : 3; per = 'más de 2 y hasta 6 semanas'; } extra = 'Con más de 6 a 8 semanas de vida y alta sospecha de infección, usar dosis de tratamiento cada 12 h.'; }
+    else { if (sem <= 6) { dose = ev ? 3 : 4; per = '0 a 6 semanas de vida'; } extra = 'Con más de 4 semanas de vida y alta sospecha de infección, usar dosis de tratamiento cada 12 h (según la tabla).'; }
+    if (dose === null) return noData('Pasaron más de 6 semanas de vida: la tabla da la profilaxis solo hasta las 6 semanas.');
+  } else if (di === 1) {
+    if (eg < 32) return noData('La tabla da lamivudina solo para 32 semanas de EG o más.');
+    if (sem <= 4) { dose = 2; per = '0 a 4 semanas'; } else if (sem <= 6) { dose = 4; per = '4 a 6 semanas'; } else return noData('Pasaron más de 6 semanas de vida.');
+  } else if (di === 2) {
+    if (g < 1500) return noData('La tabla da nevirapina profiláctica desde 1,5 kg al nacer.');
+    var pr = g <= 2000 ? 8 : 12;
+    h += headline('Nevirapina profilaxis', fmt(pr, 0), 'mg', 'Dosis fija por peso al nacer (' + (g <= 2000 ? '1,5 a 2 kg' : 'más de 2 kg') + '), días 0, 2 y 6 de vida', 'hero');
+    h += '<div class="card"><h3>Nevirapina</h3>' + row('Profilaxis', fmt(pr, 0), 'mg/dosis, los días 0-2 y 6', true);
+    var tr = null, tp = '';
+    if (eg >= 37) { if (dv <= 28) { tr = 6; tp = '0 a 28 días de vida'; } } else if (eg >= 34) { if (dv <= 7) { tr = 4; tp = '0 a 7 días de vida'; } else if (dv <= 28) { tr = 6; tp = 'más de 7 y hasta 28 días de vida'; } }
+    if (tr !== null) h += row('Dosis de tratamiento (' + tp + ')', fmt(tr, 0), 'mg/kg/dosis cada 12 h = ' + fmt(tr * w, 2) + ' mg', false);
+    else h += '<span class="hint">La tabla no trae dosis de tratamiento para esta edad gestacional y días de vida.</span>';
+    return h + '<span class="hint">Se tomó el peso actual como peso al nacer.</span></div>' + hivTail();
+  } else {
+    if (eg < 37 || g <= 2000) return noData('La tabla da raltegravir para 37 semanas de EG o más y más de 2 kg.');
+    if (sem < 1) { dose = 1.5; freq = 'cada 24 h'; per = '0 a 7 días de vida'; } else if (sem < 5) { dose = 3; per = '2 a 4 semanas'; } else if (sem < 7) { dose = 6; per = '5 a 6 semanas'; } else return noData('Pasaron más de 6 semanas de vida.');
+    extra = 'Evaluar diferir el inicio 24 h si la madre recibió raltegravir 24 h antes del parto.';
+  }
+  var mg = dose * w;
+  h += headline(nm + (di === 0 ? ' ' + C.via : ''), fmt(mg, mg < 10 ? 2 : 1), 'mg', fmt(dose, 1) + ' mg/kg × ' + fmt(w, 3) + ' kg · ' + freq, 'hero');
+  h += '<div class="card"><h3>' + nm + '</h3>' + (di === 0 ? row('Vía', C.via === 'EV' ? 'Endovenosa (EV)' : 'Oral (VO)', '') : '') + row('Edad (tabla)', per, '') + row('Dosis', fmt(dose, 1), 'mg/kg/dosis ' + freq, true) + row('Cantidad', fmt(mg, mg < 10 ? 2 : 1), 'mg', true)
+    + '<span class="hint">Edad gestacional ' + fmt(eg, 0) + ' semanas y ' + fmt(dv, 0) + ' días de vida.</span></div>';
+  if (extra) h += alertBox('info', 'Observación de la tabla', extra);
+  return h + hivTail();
+}
+function hivTail() {
+  return alertBox('info', 'Esquema según riesgo', 'RN de bajo riesgo: monoterapia con AZT durante 2 a 4 semanas. RN de riesgo mediano y alto: terapia combinada. De elección: AZT 6 semanas + 3TC y raltegravir (RAL) 2 a 6 semanas. Alternativo: AZT + 3TC 6 semanas + nevirapina (NVP) 4 semanas (dosis de tratamiento).')
+    + alertBox('info', 'Fuente', 'Profilaxis antimicrobiana en neonatología 2026, Hospital J.P. Garrahan. Verificar la dosis antes de indicar.');
+}
+/* Compatibilidad de medicamentos administrados en Y (Farmacia, Hospital Garrahan, versión 2020).
+   Códigos: C compatible, I incompatible, V variable, N no probada, ? incierta, X la misma droga.
+   Solventes por droga [dextrosa 5 %, solución fisiológica]: C compatible, V variable, I incompatible, N no probado, D no definido. */
+var YC = {"n":["Aciclovir","Ácido tranexámico","Adrenalina","Alprostadil","Amikacina","Aminofilina","Amiodarona","Ampicilina","Ampicilina-sulbactam","Anfotericina B complejo lipídico (Abelcet)","Anfotericina B","Anfotericina B liposomal","Anidulafungina","Bicarbonato de sodio","Calcio cloruro","Calcio gluconato","Caspofungina","Cefalotina","Cefotaxima","Ceftazidima","Ceftriaxona","Cefuroxima","Ciclosporina","Ciprofloxacina","Claritromicina","Clindamicina","Clonidina","Clorpromazina","Colistina","Daptomicina","Dexametasona","Dexmedetomidina","Diazepam","Difenhidramina","Dobutamina","Dopamina","Enalaprilato","Esmolol","Estreptomicina","Fenitoína","Fenobarbital","Fentanilo","Fluconazol","Foscarnet","Fosfato de potasio","Furosemida","Ganciclovir","Gentamicina","Heparina sódica","Hidrocortisona","Hidroxocobalamina","Imipenem","Indometacina sódica","Insulina regular","Labetalol","Levetiracetam","Lidocaína","Linezolid","Lorazepam","Magnesio sulfato","Meropenem","Metilprednisolona","Metoclopramida","Metronidazol","Midazolam","Milrinona","Morfina","Nitroprusiato de sodio","Noradrenalina","Octreotida","Omeprazol","Pancuronio","Paracetamol","Penicilina G sódica","Pentamidina","Piperacilina-tazobactam","Potasio cloruro","Propranolol","Ranitidina","Remifentanilo","Rifampicina","Rocuronio","Sildenafil","Fosfato de sodio","Tacrolimus","Tigeciclina","Tiopental","Trimetoprima-sulfametoxazol","Vancomicina","Vasopresina","Vecuronio","Voriconazol","Zidovudina"],"m":["XNINCCICICICCCCCVNCCCCVINCNINICCIVIICINICCCIICNVCCNCNCINICCCVVVCICVINCNCINIICCCCNCNIICCCCCICC","NXNNNNNIINNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNCNNNNNNNNNNNNNNNNNNNNNNNNININNNNNNNNNNNNNNNNN","INXNCICVVCICCICCCCCCCCCNNCCCCCCCINCCCCCIICCCNCICCCNCIVCNCCCCNCCNCCCCCCNCNCCCCCCCNCNNCCIICCCNN","NNNXNNNCNNNNNNNNNNCNNNNNNNNNNNNNNNCCNNNNNCNNNCNCNNNNNNNNNNNNNCNNNNNCNNNNNNNNCNNNNNNNNNNNCNCNN","CNCNXCCVVIIICCCCCIVCCCCCNCNCCCCCICCCCCNICCCCNCICICNCIVCNCCCCNCCNCCCCCCNCNCICCCCCNCNNCCIICCCCC","CNINCXIIVCVCCCCCCCCCCCCIICCICCCCIIICCCCICCCCNCICCCNVCCCNCCCICCCNICCCICNCNVICCCCCNCNNCCCIICCCN","INCNCIXIICVNCICVCNIIVVCCCCNCNCICICVCCCNIIVCIIVICIININVCNCCCVIVCNCCCVVCNNNNCIVCICCCNICIIICCCCC","CIVCVIIXNIIICVVVIVVVVVVNCVNIVCVCIII?VVVIVVICNVIVVVNVNVVNVCIVNNVCICV?VCNCNVINVVVCNCNN?CNIVVCCN","IIVNVVINXIIICVVVIVVVVVVINVNINCVCIVIVVVNIVVVCNVIVVINVVVVNVCIVNIVNICVVVCNCNVINVVVCNCNN?CNIVVCCN","CNCNICCIIXNNCIIIINCCCC?INCNCNICIICIICINICCIIICCICCNINCINCCCIICCIIIICICNINNICNICININICVCIIIIIC","ININIVVIINXNIIIIINVVVVVINININIIIIIIIIIIIVVIINVIIVINVVVINIICVIIIIIIIIICNINIIIIIVVNINNCINIIIIIC","CNCNICNIINNXCIIIINIICCIINCNINCCCICIICCNICCNCICNICCNINNINCCIIICIIICICNCNCNNICCICNNNNICCCCICICC","CNCNCCCCCCICXICCCNCCCCCCNCNCNNCCICCCCCNICCCCICCCCCNCNCCNCCCICCCCCCCCCCNCNNCCCCCCNCNICNCCCCCCC","CNINCCIVVIIIIXIIIIICCICVNCNINCCCIIIICCNICCCCNCICCCNICCCNCCCCICCNICCCICNCNCICCCCCNCNNCCIICCCCN","CNCNCCCVVIIICIXCCICIIICNNCNCCCVCICCCCCCICCCIICCCCVNVICCNCCCINICNCCCCCCNCNCVCCCCNNCNICCNICCCCN","CNCNCCVVVIIICICXCICCICCCNCNCCCVCICCCCCCICCVIICCCCVNVICCNCCCVVICNCCCCCCNCNCCCCCCCNCNICCNICCCCN","VNCNCCCIIIIICICCXNIIIICCNINCNCICICCCICNIICCIIICCICNCNCCNICVCCICVCCCICCNINNCICCICNCNICCCICCCCC","NNCNICNVVNNNNIIINXICNNNNNCNNINCNINIVNINIICCNNCIICCNCNCNNCNNCNCIIINCIINNNNIINCNINNNNNNNNICCNNN","CNCCVCIVVCVICICCIIXICCCNNCNINCCCIIICCCNIICVCNCIVCCNCCCINCCCCNICCCCCCCCNCNCINCCCCNCNNCCNIVCICN","CNCNCCIVVCVICCICICIXCCCCICNICCCCIIVCCCNICCVCNCICCCNCCCCNCCCCNCCCICCICCNCNCINCCCCNCNNCCNIVCCCC","CNCNCCVVVCVCCCIIINCCXCCNNININCCCIIICCCNICCVCNCICCCNICCINCCCNNCCCCCCCCCNCCCINCCCCNCNNCCNIVCCCC","CNCNCCVVVCVCCIICINCCCXCIICNINCICIIICCCNIICVCNCICCCNCCCINCCCINCCCICCCCCNCNCINCCCCNCNNCCNIVCCCN","VNCNCCCVV?VICCCCCNCCCCXCNCNCNCCCICCCCCNIICCCNCCCCCNCCVCNCCCVCCCNCCCCCCNCNCCCCCCNNNNNCCNICCCIN","INNNCICNIIIICVNCCNNCNICXCINNNCICNCCCNININNCIIINCIINNNNCNCCCIIICCCCNNCCNCNNNICNCCCCNICCNNCCCCN","NNNNNICCNNNNNNNNNNNININCXNNNCNNNNNCCNNNINNNNNINCVCNNNCNNCNNNNNCCNNNNNNNNNCNNCNCNNNNNNCNNCNCNN","CNCNCCCVVCICCCCCICCCICCINXNINCCCICCCCCNICCVCNCICCCNCCCVNCCCCNCCNVCCCCCNCCCICCCCCNCNNCCNICCCCC","NNCNNCNNNNNNNNNNNNNNNNNNNNXNNNNNNNCCNNNNNCNNNNNNCNNNNNCNCNCCNNNNVNNNCNNNNNNNCNNNNNNNNNNNNNNNN","INCNCICIICIICICCCNIIIICNNINXCCVCICCCCCCIICCINVICVCNIIICNCICCNCCNCCCICCNCIVCICCCVNCNNCINICCCCN","NNCNCCNVNNNNNNCCNINCNNNNCNNCXNCNNNNNNNCNCNNNNCNCCCNCNNNNCCNNCNNNNNNNCNNNNCNCCCCNNNNNNNNNCNNNN","INCNCCCCCIICNCCCCNCCCCCCNCNCNXCCNCCCCCNICCCCCCCCCCNINCCNCCCCCCCICCCCCCNCNNCCCCCICCNCCCICICCCC","CNCNCCIVVCICCCVVICCCCICINCNVCCXCIIICCICICCCCNCCVCCNCCCINCCCICCCNICCCCCNCCCICCCCCNVNNCCNICCCCC","CNCNCCCCCIICCCCCCNCCCCCCNCNCNCCXICCCCCNICCCCCCCCCCNCNCCNCCCCCCCCCCCCCCNCCNCCCCCCNCNCCCCCCCCCC","ININIIIIIIIIIIIIIIIIIIINNININNIIXIVIIINIIVIINIIIIIIIIIICIINIIIIIIIVIIINIIIICIIIVNINNIINIIIIIN","VNNNCICIVCICCICCCNIIIICCNCNCNCICIXCCCCNIICCINIICVVNCIICNCCCCCICNCICICCNCCCCCCCCCNCNNCCNICCCCN","INCCCIVIIIIICICCCIIVIICCCCCCNCICVCXCCCNIICCIIVICVIIVIVCNCCCCCCCNVCCVCCNCNICICCCCNCNNCCIICCCCC","INCCCCC?VIIICICCCVCCCCCCCCCCNCCCICCXCCNICCCCNVICCCICIVCNCCCCNCCCCCCCCCNCNCCCCCCCNCNNCCIICCCCC","CNCNCCCVVCICCCCCINCCCCCNNCNCNCCCICCCXCNICCCCCCCCCCNCCCCNCCCCCCCCCCCCCCNCNCCCCCCCNCNNCCNVCCCCN","INCNCCCVVIICCCCCCICCCCCINCNCNCICICCCCXCVICCCCIICVVNCICCNCCCCCVCCCICCCCNCCCCCCCCCNCNNCCNVCCCCN","NNCNNCNVNNINNNCCNNNNNNNNNNNCCNCNNNNNNCXNCNNNNCNCICNNNNNNCNNNNNNNNNNNCNNNNCNNCCNNNNNNNNNNNNNNN","ININIIIIIIIIIIIIIIIIIIIIIININIIIIIIIIVNXIIVVNIIIIINIIIINIIIINIIIIIIIIININIIIIIINNINNIINIIIIIN","CNINCCIVVCVCCCCCIIICCIINNCNICCCCIIICCICIXCCCNCCCCCNVCCCNICCCCCCNICCCICNCNVICCCCNNCNN?CNICCCCN","CNCCCCVVVCVCCCCCCCCCCCCNNCCCNCCCVCCCCCNICXCCNCCCCCICCCCNCCCCNCCNCCCCCCNCCCCCNCCCNCNNCCCICCCCN","CNCNCCCIVIINCCCVCCVVVVCCNVNCNCCCICCCCCNVCCXCNVCCCCNVCCCNCCCCCCCCCCCCCCNCNCVCNCCCNCNNCCNICCCCC","INCNCCICCIICCCIIINCCCCCINCNINCCCIIICCCNVCCCXCCICCCNCNCINCCVCCICCICCCICNCNNICCCCCNCNCCCIVVCCCC","INNNNNINNINIINIIINNNNNNINNNNNCNCNNINCCNNNNNCXNNNNNNNNNCNNCINNNCNNCNCNCNCNNNCNNNCNINNCCNNNCCCN","CNCCCCVVVCVCCCCCICCCCCCIICNVCCCCIIVVCICICCVCNXCVCCNCCVVNCCCVCCVNVIVCVCNINCICCCCVNINN?CVIIVICN","NNINIIIIICINCICCCIIIIICNNININCCCIIIICINICCCINCXICINICCCNICCINIIIICICICNCNIIICCCCNCNNICNIICICN","VNCCCCCVVIIICCCCCIVCCCCCCCNCCCVCICCCCCCICCCCNVIXVVNCIVCNCCCCCCCNCCCCCCNCCCIVCCCCNCNNCCNICCCCC","CCCNICIVVCVCCCCCICCCCCCIVCCVCCCCIVVCCVIICCCCNCCVXCNCCVVNCCCCCVCCCCCCCCNCCCICCCCCNCNNCCCVVCCCC","CNCNCCIVICICCCVVCCCCCCCICCNCCCCCIVICCVCICCCCNCIVCXNCCCINCCCVCVCCICCCCCNCCCICCCCCNINNCC?IVCCCN","NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNINIINNNNNINNNNNNNNXNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNINNNNNN","CNCNCVIVVIVICIVVCCCCICCNNCNICICCICVCCCNIVCVCNCICCCNXCCCNCCICNCCNVICVCCNCNCVNCCCCNCNNCCNIVCICC","NNINICNNVNVNNCIINNCCCCCNNCNINNCNIIIICINICCCNNCCICCNCXCINCNNINNCNINICINNNNCINCICNNNNNNNNIIINNN","CNVNVCVVVCVNCCCCCCCCCCVNCCNINCCCIIVVCCNICCCCNVCVVCNCCXINCCCCCCCNVCVCVCNCNCIICIVCNINNCCIICVCCN","INCNCCCVVIIICCCCCNICIICCNVCCNCICICCCCCNICCCICVCCVINCIIXNCCCCCCCNCCCCCCNCCICICCCNNCNNCCIVCCCCN","NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNCNNNNNNNNNNNNNNNNNNNNNNXNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN","INCNCCCVVCICCCCCICCCCCCCCCCCCCCCICCCCCCIICCCNCICCCNCCCCNXCCCNCCNCICCCCNCCCCCCCCCNCNNCCIICCCCN","CNCNCCCCCCICCCCCCNCCCCCCNCNICCCCICCCCCNICCCCCCCCCCNCNCCNCXCCCCCCCCCCCCNCNNICCCCCNCNCCCICCCCCC","CNCNCCCIICCICCCCVNCCCCCCNCCCNCCCNCCCCCNICCCVICCCCCNINCCNCCXCCCCCCCCCCCICCNCCCCCCNINCCCVCCCCCC","CNCNCIVVVIVIICIVCCCCNIVINCCCNCICICCCCCNICCCCNVICCVNCICCNCCCXNICCCCCCCCNCCCICCCCCNCNNCCNVCCCCN","VNNNNCINNIIICINVCNNNNNCINNNNCCCCICCNCCNNCNCCNCNCCCNNNCCNNCCNXNCNNCCNCCNCNNNNCNNNNCNNCCNNCCCCV","VNCCCCVNICICCCIIICICCCCINCNCNCCCIICCCVNICCCINCICVVNCNCCNCCCINXCCVCCCCCNCCCICVCCCNINNCVNIICICN","VNCNCCCVVCIICCCCCICCCCCCCCNCNCCCICCCCCNICCCCCVICCCNCCCCNCCCCCCXNCCCCCCNCCCCCCCCCNCNNCCNICCCCC","CNNNNNNCNIIICNNNVICCCCNCCNNNNINCINNCCCNINNCCNNINCCNNNNNNNCCCNCNXCCCNNNNNINNCNNNCNNNCCNNNNCNCN","INCNCICIIIIICICCCICICICCNVVCNCICICVCCCNIICCINVICCINVIVCNCCCCNVCCXCCCCCICCCCICCCCCCNNCCIICCCCN","CNCNCCCCCIICCCCCCNCCCCCCNCNCNCCCIICCCINICCCCCICCCCNINCCNICCCCCCCCXCCCCNCNNCCCCCCNCNNCCCCCCCCC","VNCNCCCVVIIICCCCCCCCCCCNNCNCNCCCVCCCCCNICCCCNVICCCNCIVCNCCCCCCCCCCXCCCNCCCICCCCCNCNNCCVVCCCCC","INCCCCV?VCICCCCCIICICCCNNCNINCCCIIVCCCNICCCCCCCCCCNVCCCNCCCCNCCNCCCXCCNCNCCCCCCNNCNNCCNICCCIN","NNCNCIVVVIINCICCCICCCCCCNCCCCCCCICCCCCCIICCINVICCCNCIVCNCCCCCCCNCCCCXCNCNCCCCCCCNNNNCCIICCCCN","CNCNCCCCCCCCCCCCCNCCCCCCNCNCNCCCICCCCCNICCCCCCCCCCNCNCCNCCCCCCCNCCCCCXNCNNCCCCCCNCNCCCCNCCCCC","NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNINNNNNINNNNNXNNNNNNNNNNNNNIINNINNNN","CNCNCCNCCIICCCCCINCCCCCCNCNCNCCCICCCCCNICCCCCICCCCNCNCCNCCCCCCCNCCCCCCNXNNCCCCCCNNNNCCICCNNCC","INNNNNNNNNNNNNNNNNNNCNNNNCNINNCCICNNNCNNNCNNNNNCCCNNNNCNCNCCNCCICNCNNNNNXNNCCNCNNNNNNNNNCNNNN","NICNCVNVVNINNCCCNICCCCCNCCNVCNCNICICCCCIVCCNNCICCCNCCCINCNNCNCCNCNCCCNNNNXINCCCNNNNNNNNINCNNN","INCNIICIIIIICIVCCIIIIICNNINCNCICICCCCCNIICVINIIIIINVIICNCICINICNCCICCCNCNIXIICCNNCNNCCNICCICC","IICNCCINNCICCCCCINNNNNCINCNICCCCCCICCCNICCCCCCIVCCNNNIINCCCCNCCCICCCCCNCCNIXCICCNINCCCICVCICC","CNCCCCVVVNICCCCCCCCCCCCCCCCCCCCCICCCCCCICNNCNCCCCCNCCCCNCCCCCVCNCCCCCCNCCCICXCCCNCNNCCNICCCCC","CNCNCCCVVIIICCCCCNCCCCCNNCNCCCCCICCCCCCICCCCNCCCCCNCIICNCCCCNCCNCCCCCCNCNCCICXCNNCNNCCNICCCCN","CNCNCCIVVCVCCCCCIICCCCCCCCNCCCCCICCCCCNICCCCNCCCCCNCCVCNCCCCNCCNCCCCCCNCCCCCCCXCNCNNCCCICCCNC","CNCNCCCCCIVNCCNCCNCCCCNCNCNVNICCVCCCCCNNNCCCCVCCCCNCNCNNCCCCNCCCCCCNCCNCNNNCCNCXNCNNCCCCCCCCC","NNNNNNCNNNNNNNNNNNNNNNNCNNNNNCNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNCNNNNNNNNNNNNNNNXNNNNCNNCNNNN","CNCNCCCCCIINCCCCCNCCCCNCNCNCNCVCICCCCCNICCCCIICCCINCNICNCCICCICNCCCCNCNNNNCICCCCNXNCCCIVVCNCC","NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNXNNNNNNNNNN","INNNNNINNINIINIIINNNNNNINNNNNCNCNNNNNNNNNNNCNNNNNNNNNNNNNCCNNNNCNNNNNCNNNNNCNNNNNCNXCCNNNCCCN","INCNCCC??CCCCCCCCNCCCCCCNCNCNCCCICCCCCNI?CCCC?ICCCNCNCCNCCCCCCCCCCCCCCICNNCCCCCCNCNCXCI?CCCCC","CNCNCCICCVICNCCCCNCCCCCCCCNINCCCICCCCCNICCCCCCCCCCNCNCCNCCCCCVCNCCCCCCICNNCCCCCCCCNCCXCCCCCVC","CNINICINNCNCCINNCNNNNNNNNNNNNINCNNIINNNNNCNINVNNC?INNIINIIVNNNNNICVNICNINNNINNCCNINNICXNNCIIN","CNINIIIIIIICCIIIIIIIIIINNININCICIIIIVVNIIIIVNIIIVINIIIVNICCVNIINICVIINNCNIICIIICNVNN?CNXIVCCC","CNCCCICVVIIICCCCCCVVVVCCCCNCCICCICCCCCNICCCVNIICVVNVICCNCCCCCICNCCCCCCICCNCVCCCCCVNNCCNIXCCCC","CNCNCCCVVIICCCCCCCCCCCCCNCNCNCCCICCCCCNICCCCCVCCCCNCIVCNCCCCCCCCCCCCCCNNNCCCCCCCNCNCCCCVCXCCC","INCCCCCCCIIICCCCCNICCCCCCCNCNCCCICCCCCNICCCCCIICCCNINCCNCCCCCICNCCCCCCNNNNIICCCCNNNCCCICCCXCC","CNNNCCCCCIICCCCCCNCCCCICNCNCNCCCICCCCCNICCCCCCCCCCNCNCCNCCCCCCCCCCCICCNCNNCCCCNCNCNCCVICCCCXC","CNNNCNCNNCCCCNNNCNNCCNNNNCNNNCCCNNCCNNNNNNCCNNNCCNNCNNNNNCCNVNCNNCCNNCNCNNCCCNCCNCNNCCNCCCCCX"],"s":["VV","CC","CN","CC","CC","CC","VV","VV","DC","CI","CI","CI","CC","CC","CC","CC","IC","CC","CC","VV","CC","CC","VV","CC","CC","CC","NC","CV","VV","IC","CC","CC","VV","CC","CC","CC","CC","CC","NN","IV","CC","CC","CC","CC","CC","CC","CC","VC","VV","CC","CC","VV","NC","NV","CC","CC","CC","CC","VV","CC","IV","VC","VC","NN","CC","CC","CV","VV","CC","CC","VC","CC","CC","CV","CC","CC","CC","CC","CC","CC","VV","CC","CN","CC","VV","CC","CC","VV","CC","DD","CC","CC","CC"]};
+var YMAP = {"aciclovir": 0, "amikacina": 4, "ampicilina": 7, "ampicilina-sulbactam": 8, "anfotericina-b-complejo-lipidico": 9, "anfotericina-b": 10, "anfotericina-b-liposomal": 11, "anidulafungina": 12, "caspofungina": 16, "cefalotina": 17, "cefotaxima": 18, "ceftazidima": 19, "ceftriaxona": 20, "cefuroxima": 21, "ciprofloxacina": 23, "claritromicina": 24, "clindamicina": 25, "colistina": 28, "daptomicina": 29, "estreptomicina": 38, "fluconazol": 42, "ganciclovir": 46, "gentamicina": 47, "imipenem": 51, "linezolid": 57, "meropenem": 60, "metronidazol": 63, "penicilina-g-sodica": 73, "piperacilina-tazobactam": 75, "rifampicina": 80, "trimetoprima-sulfametoxazol": 87, "vancomicina": 88, "voriconazol": 91, "zidovudina": 92, "adrenalina": 2, "alprostadil": 3, "aminofilina": 5, "amiodarona": 6, "bicarbonato": 13, "clonidina": 26, "dexmedetomidina": 31, "dobutamina": 34, "dopamina": 35, "esmolol": 37, "fentanilo": 41, "furosemida": 45, "heparina-sodica": 48, "hidroxocobalamina": 50, "insulina": 53, "lidocaina": 56, "magnesio": 59, "midazolam": 64, "milrinona": 65, "morfina": 66, "nitroprusiato-de-sodio": 67, "noradrenalina": 68, "octreotida": 69, "octreotido-hiperinsulinismo": 69, "potasio": 76, "sildenafil": 82, "vasopresina": 89, "vecuronio": 90};
+var YLAB = { C: 'Compatible', I: 'Incompatible', V: 'Variable según concentración', N: 'No probada', '?': 'Incierta' };
+var YSOL = { C: 'Compatible', V: 'Variable según concentración (consultar a Farmacia)', I: 'Incompatible', N: 'No probado', D: 'No definido (consultar a Farmacia)' };
+function yForm(slug) {
+  if (YMAP[slug] === undefined) return '';
+  var me = YMAP[slug], f = '<div class="field"><label for="c-' + slug + '-yv">Compatibilidad en Y con otra droga</label><div class="box"><select id="c-' + slug + '-yv" data-calc="' + slug + '.yv"><option value="">Elegir droga…</option>';
+  YC.n.forEach(function (n, i) { if (i !== me) f += '<option value="' + i + '">' + n + '</option>'; });
+  return f + '</select></div></div>';
+}
+var YTONE = { C: ['ok', 'Compatible en Y', 'Figura como compatible en la matriz de Farmacia.'], I: ['danger', 'Incompatible en Y', 'No administrar juntas en Y.'], V: ['warning', 'Compatibilidad variable', 'Depende de la concentración; consultar a Farmacia.'], '?': ['warning', 'Compatibilidad incierta', 'La matriz la marca con signo de pregunta; consultar a Farmacia.'], N: ['info', 'No probada', 'No hay datos de esta combinación. No mezclar sin consultar a Farmacia.'] };
+var YBORDER = { ok: '#2EA05A', danger: '#E5484D', warning: '#E5A100', info: '#4C8DDB' };
+function yResult(slug) {
+  var me = YMAP[slug], sel = document.getElementById('c-' + slug + '-yv'), box = sel && sel.parentElement, yv = (CALC[slug] || {}).yv;
+  if (me === undefined) return '';
+  if (yv === '' || yv === undefined) { if (box) { box.style.borderColor = ''; box.style.boxShadow = ''; } return ''; }
+  var k = Number(yv), t = YTONE[YC.m[me].charAt(k)]; if (!t) return '';
+  if (box) { box.style.borderColor = YBORDER[t[0]]; box.style.boxShadow = '0 0 0 2px ' + YBORDER[t[0]] + '55'; }
+  return alertBox(t[0], YC.n[me] + ' con ' + YC.n[k] + ': ' + t[1], t[2]);
+}
+function yBox(slug) {
+  var me = YMAP[slug]; if (me === undefined) return '';
+  var row0 = YC.m[me], L = { I: [], V: [], '?': [] }, nN = 0, nC = 0;
+  for (var j = 0; j < row0.length; j++) { var c = row0.charAt(j); if (L[c]) L[c].push(YC.n[j]); else if (c === 'N') nN++; else if (c === 'C') nC++; }
+  var sv = YC.s[me], h = '<div class="card"><h3>Compatibilidad en Y (Farmacia 2020)</h3>' + row('En dextrosa 5 %', YSOL[sv.charAt(0)] || '', '') + row('En solución fisiológica', YSOL[sv.charAt(1)] || '', '');
+  var yv = CALC[slug].yv;
+  h += '<span class="hint">La compatibilidad se expresa en base al solvente de elección. Para casos especiales, consultar al farmacéutico.</span></div>';
+  if (L.I.length) h += alertBox('warning', 'Incompatible en Y con', L.I.join(', ') + '.');
+  if (L.V.length) h += alertBox('info', 'Compatibilidad variable con', L.V.join(', ') + '. Depende de la concentración; consultar a Farmacia.');
+  if (L['?'].length) h += alertBox('info', 'Compatibilidad incierta con', L['?'].join(', ') + '.');
+  return h + alertBox('info', 'Resto de las drogas', nC + ' drogas figuran como compatibles y ' + nN + ' como no probadas. Una combinación no probada no es una combinación segura: no mezclar sin consultar. Fuente: Compatibilidad de medicamentos administrados en Y, versión 2020, Área Farmacia del Hospital J.P. Garrahan.');
+}
+function abxRng(v, dec) { return Array.isArray(v) ? (v.length > 1 ? fmt(v[0], dec) + ' a ' + fmt(v[1], dec) : fmt(v[0], dec)) : fmt(v, dec); }
+function abxForm(slug) {
+  var D = ABX[slug], f = '<div class="card"><h3>Datos</h3>';
+  if (D.regs.length > 1) {
+    f += '<div class="field"><label for="c-' + slug + '-reg">' + (D.regLabel || 'Indicación') + '</label><div class="box"><select id="c-' + slug + '-reg" data-calc="' + slug + '.reg">';
+    D.regs.forEach(function (r, i) { f += '<option value="' + i + '">' + r.label + '</option>'; });
+    f += '</select></div></div>';
+  }
+  var vias = D.via.split('-');
+  f += '<div class="field"><label for="c-' + slug + '-via">Vía de administración</label><div class="box"><select id="c-' + slug + '-via" data-calc="' + slug + '.via">';
+  vias.forEach(function (v) { f += '<option value="' + v + '">' + ({ EV: 'Endovenosa (EV)', IM: 'Intramuscular (IM)', VO: 'Oral (VO)' }[v] || v) + '</option>'; });
+  f += '</select></div></div>';
+  D.regs.forEach(function (r, i) { if (r.cont) f += '<div data-show="' + slug + '.reg=' + i + '">' + cf(slug, 'cr', 'Creatinina', 'mg/dl', 'Con la edad gestacional corregida (EG + días de vida) define la dosis diaria.', true) + '</div>'; });
+  f += yForm(slug) + '<span class="hint">El peso, la edad gestacional y los días de vida se toman de los datos del paciente.</span></div>';
+  return f;
+}
+function abxOut(slug, w, need) {
+  var D = ABX[slug], C = CALC[slug], ri = Number(C.reg) || 0, r = D.regs[ri] || D.regs[0], h = '', u = D.unit || 'mg';
+  var viaTxt = ({ EV: 'Endovenosa (EV)', IM: 'Intramuscular (IM)', VO: 'Oral (VO)' })[C.via] || D.via;
+  var g = num(P.weight), eg = num(P.weeks), dv = num(P.life);
+  if (eg === null) need.push('edad gestacional (semanas)');
+  if (dv === null) need.push('días de vida');
+  if (r.cont && cn(slug, 'cr') === null) need.push('creatinina (mg/dl)');
+  if (need.length) return missing(need);
+  var epm = eg + dv / 7, late = (eg >= 37 && dv > 30) || (eg < 37 && epm > 45), idx, colTxt;
+  if (r.cont) {
+    var cr = cn(slug, 'cr'), mgkgd = cr < 0.4 ? (epm >= 40 ? 50 : 40) : (cr <= 0.6 ? 30 : 20), mgd = mgkgd * w;
+    h += headline('Infusión continua · vía ' + viaTxt, fmt(mgd / 24, 2), 'mg/h', mgkgd + ' mg/kg/día × ' + fmt(w, 3) + ' kg = ' + fmt(mgd, 1) + ' mg/día', 'hero');
+    h += '<div class="card"><h3>Dosis</h3>' + row('Vía de administración', viaTxt, '') + row('Dosis diaria', fmt(mgkgd, 0), 'mg/kg/día', true) + row('Cantidad por día', fmt(mgd, 1), 'mg', true) + row('Velocidad', fmt(mgd / 24, 2), 'mg/h', true)
+      + '<span class="hint">Creatinina ' + fmt(cr, 2) + ' mg/dl y edad gestacional corregida de ' + fmt(epm, 1) + ' semanas. Creatinina menor a 0,4: 50 mg/kg/día con EG corregida de 40 o más, 40 mg/kg/día si es menor. Creatinina de 0,4 a 0,6: 30 mg/kg/día. Mayor a 0,6: 20 mg/kg/día.</span></div>';
+  } else {
+    var SEL = r.sel ? r : D; if (SEL.sel) { idx = SEL.sel(g, eg, dv, epm, late); colTxt = idx >= 0 ? SEL.cols[idx] : ''; if (idx < 0) return alertBox('warning', 'La tabla no tiene dosis para este grupo', (r.noSel || D.noSel || 'La edad o la edad gestacional del paciente está fuera de lo que cubre la tabla.') + ' Consultar al farmacéutico o a Infectología.'); }
+    else { idx = late ? 5 : (g < 1200 ? 0 : (g <= 2000 ? (dv <= 7 ? 1 : 2) : (dv <= 7 ? 3 : 4))); colTxt = ABX_COLS[idx]; }
+    var cell = r.t.length === 1 ? r.t[0] : r.t[idx];
+    if (typeof cell === 'function') cell = cell(dv, eg, epm, C.via);
+    if (!cell) return alertBox('warning', 'La tabla no tiene dosis para este grupo', 'Indicación: ' + r.label + ' · vía ' + C.via + ' · columna: ' + colTxt + '. Consultar al farmacéutico o a Infectología.') + abxTail(D);
+    var d = Array.isArray(cell.d) ? cell.d : [cell.d], noH = cell.h === null || cell.h === undefined, hr = noH ? [0] : (Array.isArray(cell.h) ? cell.h : [cell.h]);
+    var mgLo = d[0] * w, mgHi = d[d.length - 1] * w, hLo = hr[0], hHi = hr[hr.length - 1];
+    var dec = (u === 'U') ? 0 : (mgHi < 10 ? 2 : 1);
+    var dTxt = abxRng(d, 2), mgTxt = (d.length > 1 ? fmt(mgLo, dec) + ' a ' + fmt(mgHi, dec) : fmt(mgHi, dec)), hTxt = noH ? '' : (hr.length > 1 ? hLo + ' a ' + hHi : String(hLo));
+    var perDayLo = noH ? 0 : 24 / hHi, perDayHi = noH ? 0 : 24 / hLo, dayLo = mgLo * perDayLo, dayHi = mgHi * perDayHi;
+    if (cell.pairs) { var tt = cell.pairs.map(function (q) { return q[0] * w * 24 / q[1]; }), pp = cell.pairs.map(function (q) { return 24 / q[1]; }); dayLo = Math.min.apply(null, tt); dayHi = Math.max.apply(null, tt); perDayLo = Math.min.apply(null, pp); perDayHi = Math.max.apply(null, pp); }
+    var unitKg = u + '/kg/dosis';
+    h += headline('Dosis · vía ' + C.via + (noH ? '' : ' · cada ' + hTxt + ' h'), mgTxt, u, dTxt + ' ' + unitKg + ' × ' + fmt(w, 3) + ' kg', 'hero');
+    h += '<div class="card"><h3>Dosis</h3>' + row('Vía de administración', viaTxt, '', true);
+    if (cell.first) h += row(cell.firstLabel || 'Primera dosis', fmt(cell.first * w, 2), 'mg (' + fmt(cell.first, 2) + ' mg/kg)', true);
+    h += row(cell.first ? 'Dosis siguientes' : 'Dosis', dTxt, unitKg, true) + row('Cantidad por dosis', mgTxt, u, true);
+    if (!noH) h += row('Intervalo', 'cada ' + hTxt, 'h', true)
+      + row('Dosis por día', (perDayLo === perDayHi ? fmt(perDayLo, 1) : fmt(perDayLo, 1) + ' a ' + fmt(perDayHi, 1)), 'dosis')
+      + row('Total por día', (dayLo === dayHi ? fmt(dayHi, dec) : fmt(dayLo, dec) + ' a ' + fmt(dayHi, dec)), u + ' (' + (dayLo === dayHi ? fmt(dayHi / w, 1) : fmt(dayLo / w, 1) + ' a ' + fmt(dayHi / w, 1)) + ' ' + u + '/kg/día)');
+    if (cell.max) h += row('Máximo', fmt(cell.max, 1), 'mg/kg/día (' + fmt(cell.max * w, 1) + ' mg)');
+    if (cell.dur) h += row('Duración', cell.dur, '');
+    h += '<span class="hint">Columna de la tabla: ' + colTxt + '. Edad postmenstrual: ' + fmt(epm, 1) + ' semanas.' + (cell.alt ? ' ' + cell.alt + '.' : '') + (noH ? ' La tabla no indica el intervalo.' : '') + '</span></div>';
+    if (idx === 0 && dv > 28 && !late && !SEL.sel) h += alertBox('info', 'Peso menor a 1200 g con más de 4 semanas de vida', 'La tabla cubre de 0 a 4 semanas de vida para esta columna. Verificar el grupo con el farmacéutico.');
+  }
+  return h + abxTail(D, epm, slug, C.via, (typeof mgLo === 'number' && !r.cont) ? mgLo : undefined, (typeof mgHi === 'number' && !r.cont) ? mgHi : undefined, u);
+}
+
+/* Reconstitución y concentración final (hoja de Farmacia, Hospital Garrahan) */
+var REC = {
+  'aciclovir': ['500 mg', 'Agua', 10, 50], 'amikacina': ['500 mg', 'Solvente original', 2, 250], 'ampicilina': ['1 g', 'Solución fisiológica', 33.33, 30],
+  'ampicilina-sulbactam': ['1,5 g', 'Solución fisiológica', 33.33, 45], 'anfotericina-b': ['50 mg', 'Agua', 10, 5], 'anfotericina-b-liposomal': ['50 mg', 'Agua', 12, 4.16],
+  'aztreonam': ['1 g', 'Dextrosa 5 %', 50, 20], 'caspofungina': ['50 a 70 mg', 'Agua o solución fisiológica', 10, [5, 7]], 'cefalotina': ['1 g', 'Agua', 10, 100],
+  'cefotaxima': ['1 g', 'Agua', 10, 100], 'ceftazidima': ['1 g', 'Agua', 10, 100], 'ceftriaxona': ['1 g', 'Agua', 10, 100], 'cefuroxima': ['1,5 g', 'Agua', 15, 100],
+  'ciprofloxacina': ['200 mg', 'Solvente original', 100, 2], 'claritromicina': ['500 mg', 'Agua', 10, 50], 'clindamicina': ['600 mg', 'Solvente original', 4, 150],
+  'colistina': ['100 mg', 'Agua', 2, 50], 'estreptomicina': ['1 g', 'Agua', 3, 333.33], 'fluconazol': ['200 mg', 'Solvente original', 100, 2], 'ganciclovir': ['500 mg', 'Agua', 10, 50],
+  'gentamicina': ['80 mg', 'Solvente original', 2, 40], 'imipenem': ['500 mg', 'Solución fisiológica', 100, 5], 'linezolid': ['600 mg', 'Solvente original', 300, 2],
+  'meropenem': ['500 mg', 'Solución fisiológica', 10, 50], 'metronidazol': ['500 mg', 'Solvente original', 100, 5], 'penicilina-g-sodica': ['1.000.000 U.I.', 'Agua', 10, 100000],
+  'piperacilina-tazobactam': ['4 g (de piperacilina)', 'Solución fisiológica', 20, 200], 'rifampicina': ['600 mg', 'Agua', 10, 60], 'teicoplanina': ['400 mg', 'Agua', 4, 100],
+  'trimetoprima-sulfametoxazol': ['80 mg (de trimetoprima)', 'Solvente original', 5, 16], 'vancomicina': ['500 mg', 'Agua', 10, 50], 'voriconazol': ['200 mg', 'Agua', 20, 10], 'zidovudina': ['200 mg', 'Agua', 20, 10]
+};
+function recBox(slug, via, lo, hi, u) {
+  var R = REC[slug]; if (!R || via === 'VO') return '';
+  var cc = Array.isArray(R[3]) ? R[3] : [R[3]], ccTxt = cc.length > 1 ? fmt(cc[0], 0) + ' a ' + fmt(cc[1], 0) : (cc[0] >= 1000 ? String(cc[0]).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : fmt(cc[0], cc[0] % 1 ? 2 : 0)), un = u === 'U' ? 'U.I.' : 'mg';
+  var h = '<div class="card"><h3>Reconstitución (hoja de Farmacia)</h3>' + row('Frasco ampolla', R[0], '') + row('Solvente', R[1], '') + row('Volumen de solvente', fmt(R[2], R[2] % 1 ? 2 : 0), 'ml') + row('Concentración final', ccTxt, un + '/ml', true);
+  if (typeof lo === 'number' && typeof hi === 'number') {
+    var cMax = cc[cc.length - 1], cMin = cc[0], vLo = lo / cMax, vHi = hi / cMin, f = function (v) { return fmt(v, v < 1 ? 2 : (v < 10 ? 2 : 1)); };
+    h += row('Volumen a extraer por dosis', (Math.abs(vLo - vHi) < 1e-9 ? f(vHi) : f(vLo) + ' a ' + f(vHi)), 'ml', true);
+  }
+  return h + '<span class="hint">Volumen = dosis ÷ concentración final. Es el volumen de la solución reconstituida; la dilución posterior para infusión no está en esta hoja.</span></div>';
+}
+/* Administración en infusión (hoja de Farmacia, Hospital Garrahan). Transcripta de foto y controlada por Oscar.
+   [push, solvente, concentración máxima, mg/ml numérico (o null), tiempo/velocidad recomendado, tiempo mínimo, estabilidad 2-8 °C, concentración IM] */
+ABX.teicoplanina.obs.push(['Preparación y administración', 'Reconstituir con 3,2 ml de agua para inyectables o solución fisiológica. No agitar: rotar el frasco ampolla lentamente para evitar espuma y dejar reposar 15 min antes de usar. Estabilidad de la reconstitución: 24 h a temperatura ambiente y 7 días refrigerada. La hoja de Farmacia indica 4 ml de agua (100 mg/ml); confirmar cuál usa el servicio.']);
+ABX.meropenem.obs.push(['Preparación y administración', 'Bolo EV (3 a 5 min): reconstituir 500 mg con 10 ml de agua para inyectables, lo que da unos 50 mg/ml (máxima concentración de administración). Infusión EV (15 a 30 min, recomendada): puede reconstituirse directamente con solvente compatible hasta la concentración de administración de 1 a 20 mg/ml. Las soluciones reconstituidas son límpidas, incoloras o amarillo pálido. La hoja de Farmacia reconstituye con solución fisiológica.']);
+var INF = {
+  'aciclovir': ['No', 'Dextrosa 5 %', '6 mg/ml', 6, '60 min', '30 min', '24 hr (t.a.)', ''],
+  'amikacina': ['No', 'Dextrosa 5 % o solución fisiológica', '5 mg/ml', 5, '60 min', '30 min', '24 hr', '250 mg/ml'],
+  'anfotericina-b': ['No', 'Dextrosa 5 %', '0,1 mg/ml; 0,2 mg/ml por vía central', 0.1, '6 horas', '4 horas', '24 h', ''],
+  'anfotericina-b-complejo-lipidico': ['No', 'Dextrosa 5 %', '2 mg/ml', 2, '2,5 mg/kg/hr', '1 hora', '24 hr', ''],
+  'anfotericina-b-liposomal': ['No', 'Dextrosa 5 %', '2 mg/ml', 2, '2 horas', '1 hora', '6 hr', ''],
+  'aztreonam': ['Sí', 'Dextrosa 5 % o solución fisiológica', '20 mg/ml', 20, '60 min', '20 min', '24 hr', ''],
+  'caspofungina': ['No', 'Solución fisiológica', '0,5 mg/ml', 0.5, '60 min', '60 min', '24 hr', ''],
+  'ciprofloxacina': ['No', 'Solvente original', '2 mg/ml', 2, '60 min', '30 min', '24 hr', ''],
+  'claritromicina': ['No', 'Dextrosa 5 % o solución fisiológica', '2 mg/ml', 2, '60 min', '60 min', '24 hr', ''],
+  'clindamicina': ['No', 'Dextrosa 5 % o solución fisiológica', '12 mg/ml', 12, '60 min', '10 min', '24 hr', ''],
+  'colistina': ['Sí', 'Dextrosa 5 % o solución fisiológica', '2 mg/ml', 2, '30 min', '20 min', '24 hr', ''],
+  'estreptomicina': ['No', 'Solución fisiológica o dextrosa 5 % (el agua para inyectables no se usa por vía EV)', '5 a 10 mg/ml, por vía periférica o central', 10, '60 min', '30 min', '24 hr', '200 a 500 mg/ml'],
+  'fluconazol': ['No', 'Solvente original', '2 mg/ml', 2, '2 horas', '60 min', '24 hr', ''],
+  'ganciclovir': ['No', 'Dextrosa 5 % o solución fisiológica', '6 mg/ml', 6, '60 min', '60 min', '24 hr', ''],
+  'gentamicina': ['No', 'Solución fisiológica o dextrosa 5 %', '2 mg/ml', 2, '30 min', '20 min', '24 hr', '40 mg/ml'],
+  'imipenem': ['No', 'Solución fisiológica o dextrosa 5 %', '5 mg/ml', 5, '60 min', '30 min', '24 hr', ''],
+  'isoniazida': ['Sí', 'Solución fisiológica', '25 mg/ml', 25, '30 min', '30 min', '24 hr', ''],
+  'linezolid': ['No', 'Solvente original', '2 mg/ml', 2, '60 min', '60 min', '24 hr (t.a.)', ''],
+  'meropenem': ['Sí: en bolo de 3 a 5 min, a 50 mg/ml (máxima concentración de administración)', 'Solución fisiológica (recomendado) o dextrosa 5 %', '1 a 20 mg/ml en infusión (máximo 50 mg/ml)', 20, '15 a 30 min', '15 min', '24 hr', ''],
+  'metronidazol': ['No', 'Solvente original', '5 mg/ml', 5, '60 min', '60 min', '24 hr', ''],
+  'piperacilina-tazobactam': ['Sí', 'Solución fisiológica o dextrosa 5 %', '50 mg/ml', 50, '30 min', '30 min', '24 hr', ''],
+  'rifampicina': ['No', 'Solución fisiológica o dextrosa 5 %', '2 mg/ml', 2, '60 min', '30 min', '24 hr', ''],
+  'teicoplanina': ['No recomendado en recién nacidos (si se usa, 3 a 5 min)', 'Solución fisiológica o dextrosa 5 %', '10 a 20 mg/ml', 20, '30 min', '30 min', '24 h a temperatura ambiente y 24 h refrigerada', 'La concentración que resulta de la reconstitución del frasco ampolla'],
+  'trimetoprima-sulfametoxazol': ['No', 'Dextrosa 5 %', '1 mg/ml (de trimetoprima)', 1, '90 min', '60 min', '90 min (t.a.)', ''],
+  'vancomicina': ['No', 'Dextrosa 5 %', '5 mg/ml', 5, '60 min', '60 min', '24 hr', ''],
+  'voriconazol': ['No', 'Dextrosa 5 % o solución fisiológica', '5 mg/ml', 5, '3 mg/kg/hr', '60 min', '24 hr', ''],
+  'zidovudina': ['No', 'Dextrosa 5 % o solución fisiológica', '4 mg/ml', 4, '60 min', '60 min', '24 h', '']
+};
+function infBox(slug, via, lo, hi, u) {
+  var I = INF[slug]; if (!I || via === 'VO') return '';
+  var h = '<div class="card"><h3>Administración en infusión (hoja de Farmacia)</h3>' + row('Push', I[0], '') + row('Solvente', I[1], '') + row('Concentración máxima', I[2], '', true);
+  if (via !== 'IM' && typeof lo === 'number' && typeof hi === 'number' && I[3] && u !== 'U') {
+    var vLo = lo / I[3], vHi = hi / I[3], f = function (v) { return fmt(v, v < 10 ? 2 : 1); };
+    h += row('Volumen final mínimo por dosis', Math.abs(vLo - vHi) < 1e-9 ? f(vHi) : f(vLo) + ' a ' + f(vHi), 'ml (dosis ÷ concentración máxima)', true);
+  }
+  h += row('Infusión recomendada', I[4], '') + row('Infusión mínima', I[5], '') + row('Estabilidad entre 2 y 8 °C', I[6], '');
+  if (via === 'IM' && I[7]) h += row('Concentración IM', I[7], '');
+  return h + '<span class="hint">t.a.: temperatura ambiente. La estabilidad corresponde a antibióticos reconstituidos en sala y depende de las condiciones físico-químicas y microbiológicas. Transcripta de la hoja de Farmacia y controlada contra la foto.</span></div>';
+}
+function abxTail(D, epm, slug, via, lo, hi, u) {
+  var h = '';
+  if (D.epmWarn && epm !== undefined && epm < D.epmWarn[0]) h += alertBox('warning', 'Edad postmenstrual menor a ' + D.epmWarn[0] + ' semanas', D.epmWarn[1]);
+  if (D.auth) h += alertBox('warning', 'Requiere autorización de Infectología', '');
+  if (D.tei) h += alertBox('warning', 'No usar como tratamiento empírico inicial', D.tei === true ? 'Esta droga no se usa como tratamiento empírico inicial (TEI).' : D.tei);
+  if (D.mtd) h += alertBox('info', 'Monitoreo terapéutico de la droga', D.mtd);
+  D.obs.forEach(function (o) { h += alertBox('info', o[0], o[1]); });
+  var rb = recBox(slug, via, lo, hi, u) + infBox(slug, via, lo, hi, u); h += rb || alertBox('info', 'Preparación', 'Esta pantalla calcula la dosis y el intervalo de la tabla. La dilución, la concentración y el tiempo de infusión se definen según el formulario del servicio o con farmacia.');
+  h += (slug ? yBox(slug) : '') + alertBox('info', 'Fuente', ABX_SRC + ' Verificar la dosis antes de indicar y ajustar según función renal, hepática y clínica.');
+  return h;
+}
 function calcView(slug) {
+  var v = calcView0(slug);
+  if (YMAP[slug] === undefined || ABX[slug]) return v;
+  if (CALC[slug] && CALC[slug].yv === undefined) CALC[slug].yv = '';
+  return v + '<div class="card"><h3>Compatibilidad en Y</h3>' + yForm(slug) + '<span class="hint">Compatibilidad según la matriz de Farmacia (2020). El resultado aparece justo debajo, en color.</span></div>';
+}
+function calcView0(slug) {
   var f = '';
-  if (slug === 'php') {
+  if (ABX[slug]) {
+    f = abxForm(slug);
+  } else if (slug === 'profilaxis-prequirurgica') {
+    f = proqForm();
+  } else if (slug === 'profilaxis-antimicrobiana') {
+    f = profForm();
+  } else if (slug === 'profilaxis-vih') {
+    f = hivForm();
+  } else if (slug === 'php') {
     f = '<div class="card"><h3>Datos del plan</h3>'
       + cf('php','mlkg','Volumen total','ml/kg/día','',true)
       + cf('php','na','Sodio','mEq/kg','Opcional.',false)
@@ -3585,7 +4130,12 @@ var FML_ID = { 'nitroprusiato-de-sodio': 'nitroprusiato', 'heparina-sodica': 'he
 function fmlRow(label, expr) { return '<div class="fml"><b>' + label + '</b><code>' + expr + '</code></div>'; }
 function formulasCard(slug) {
   var rows = '';
-  if (slug === 'sodio') {
+  if (slug === 'profilaxis-prequirurgica' || slug === 'profilaxis-antimicrobiana' || slug === 'profilaxis-vih') {
+    rows = fmlRow('Cantidad', 'mg = dosis (mg/kg) × peso (kg)');
+  } else if (ABX[slug]) {
+    rows = fmlRow('Cantidad por dosis', 'mg = dosis (mg/kg/dosis) × peso (kg)') + fmlRow('Dosis por día', 'dosis por día = 24 ÷ intervalo (h)') + fmlRow('Total por día', 'mg/día = mg por dosis × dosis por día');
+    if (CALC[slug].reg === String(ABX[slug].regs.length - 1) && ABX[slug].regs[ABX[slug].regs.length - 1].cont) rows = fmlRow('Infusión continua', 'mg/día = dosis (mg/kg/día) × peso (kg); velocidad (mg/h) = mg/día ÷ 24');
+  } else if (slug === 'sodio') {
     rows = fmlRow('Velocidad de infusión', CALC.sodio.mode === 'hiper' ? 'velocidad (ml/h) = [agua libre + líquidos de 8 h] (ml) ÷ 8 h' : 'velocidad (ml/h) = volumen final (ml) ÷ horas');
   } else if (slug === 'correccion-de-hipernatremia') {
     rows = fmlRow('Déficit de agua libre', 'ml = espacio (0,6 a 0,9) × peso (kg) × (Na real ÷ Na deseado − 1) × 1000') + fmlRow('Líquidos de 8 h', 'ml = requerimiento (ml/kg/día) × peso (kg) ÷ 3') + fmlRow('Velocidad de infusión', 'velocidad (ml/h) = [agua libre + líquidos de 8 h] (ml) ÷ 8 h') + fmlRow('Sodio aportado', 'mEq = líquidos de 8 h (ml) × 154 ÷ 1000 (equivale a NaCl 20 %: mEq ÷ 3,4 = ml)') + fmlRow('Sodio total de las 8 h', 'mEq = sodio de la solución + sodio de la NPT + sodio de otras infusiones; por día: mEq/kg/día = mEq de 8 h × 3 ÷ peso (kg). Para cada infusión: mEq = volumen (ml/día) ÷ 3 × sodio (mEq/L) ÷ 1000') + fmlRow('Restar sodio de otras infusiones', 'sodio de la solución (mEq) = líquidos de 8 h (ml) × 154 ÷ 1000 − sodio de otras infusiones (mEq); fisiológica (ml) = sodio de la solución × 1000 ÷ 154') + fmlRow('Restar agua de otras infusiones y de la NPT', 'agua libre de la infusión o de la NPT (ml) = volumen de 8 h (ml) × (1 − sodio ÷ 154); dextrosa (ml) = déficit de agua libre − agua libre de otras infusiones − agua libre de la NPT (las que se elija restar)') + fmlRow('Flujo de glucosa', 'mg/kg/min = dextrosa (g) × 1000 ÷ [peso (kg) × 480]') + fmlRow('Natremia estimada a las 8 h', 'Na = (Na real × espacio × peso + Na aportado − Na urinario) ÷ (espacio × peso + volumen aportado − diuresis), con volúmenes en litros y sodios en mEq') + fmlRow('Descenso de la natremia', 'mEq/L/h = (Na real − Na estimado o deseado) ÷ 8 h') + fmlRow('Diuresis y balance de 8 h', 'diuresis (ml) = ml/kg/h × peso (kg) × 8; balance = aportes − diuresis') + fmlRow('Osmolaridad plasmática', 'mOsm/L = 2 × Na + glucemia (mg/dl) ÷ 18 + urea (mg/dl) ÷ 6');
@@ -3685,12 +4235,21 @@ function phpBlocks(w, S) {
       return h;
 }
 function calcOut(slug) {
+  var o = calcOut0(slug);
+  if (YMAP[slug] === undefined) return o;
+  return yResult(slug) + (ABX[slug] ? o : o + yBox(slug));
+}
+function calcOut0(slug) {
   var g = num(P.weight), w = g === null ? null : g / 1000, need = [];
   if (!(w > 0)) need.push('el peso del paciente');
   var C = CALC[slug], h = '';
   ADR_RATE = '—'; PREP_SIG = ''; ADR_LABEL = '';
   try {
   if (slug === PCR_ID) return pcrOut();
+  if (ABX[slug]) return abxOut(slug, w, need);
+  if (slug === 'profilaxis-prequirurgica') return proqOut(w, need);
+  if (slug === 'profilaxis-antimicrobiana') return profOut(w, need);
+  if (slug === 'profilaxis-vih') return hivOut(w, need);
   if (slug === MET_HYPER) return hyperOut(w, need);
   if (MET[slug] && slug !== MET_HYPER) return metOut(slug, w, need) + (MET[slug].noLegend ? '' : metLegend());
   if (MET[slug]) return metOut(slug, w, need);
@@ -4527,6 +5086,7 @@ document.addEventListener('click', function (e) {
     P = { weight: '', weeks: '', life: '' }; Q = '';
     document.querySelectorAll('[data-field]').forEach(function (i) { i.value = ''; });
     var q = document.getElementById('q'); if (q) { q.value = ''; document.getElementById('home-body').innerHTML = homeBody(); }
+    Object.keys(ABX).forEach(function (k) { CALC[k] = abxDef(k); }); CALC['profilaxis-prequirurgica'] = { proc: '0' }; CALC['profilaxis-antimicrobiana'] = { sit: '0' }; CALC['profilaxis-vih'] = { drug: '0', via: 'EV' }; CALC['profilaxis-antimicrobiana'] = { sit: '0' }; CALC['profilaxis-vih'] = { drug: '0', via: 'EV' };
     CALC.php = { mlkg: '', gir: '', dex: 'auto', na: '', k: '', ca: '', via: '', aa: 'no', aakg: '2' }; CALC.aminoacidos = { aakg: '', hours: '24', fin: '' }; CALC.npt = { mlkg: '', lipkg: '', gir: '', aakg: '', na: '', k: '', bag: false }; CALC.adrenalina = { dose: '', dil: 'auto', mode: 'std', opt: 'd005', vol: '12', dilu: '' }; CALC.noradrenalina = { dose: '', dil: 'auto', mode: 'std', opt: 'd005', vol: '12', dilu: '' }; CALC.dopamina = { dose: '', dil: 'auto', mode: 'std', opt: 'p5', vol: '12', dilu: '' }; CALC.dobutamina = { dose: '', dil: 'auto', mode: 'std', opt: 'p5', vol: '12', dilu: '' }; CALC.milrinona = { dose: '', dil: 'auto', mode: 'std', opt: 'm025', vol: '12', dilu: '' }; CALC.isoproterenol = { dose: '', dil: 'auto', mode: 'std', opt: 'i025', vol: '12', dilu: '' }; CALC.levosimendan = { dose: '', dil: 'auto', mode: 'std', opt: 'l005', vol: '12', dilu: '', carga: 'no', load: '6', loadmin: '30' }; CALC.vasopresina = { dose: '', dil: 'auto', mode: 'std', opt: 'v05', vol: '12', dilu: '' }; CALC.fentanilo = { dose: '', dil: 'auto', mode: 'std', opt: 'f5', vol: '12', dilu: '' }; CALC.morfina = { dose: '', dil: 'auto', mode: 'std', opt: 'mo25', vol: '12', dilu: '' }; CALC.midazolam = { dose: '', dil: 'auto', mode: 'std', opt: 'mi1', vol: '12', dilu: '' }; CALC.dexmedetomidina = { dose: '', dil: 'auto', mode: 'std', opt: 'dx05', vol: '12', dilu: '', carga: 'si' }; CALC.clonidina = { dose: '', dil: 'auto', mode: 'std', opt: 'cl05', vol: '12', dilu: '', carga: 'si' }; CALC.sildenafil = { dose: '', dil: 'auto', mode: 'std', opt: 'sl01', vol: '12', dilu: '', carga: 'si' }; CALC.treprostinil = { dose: '', dil: 'auto', mode: 'std', opt: 'auto', vol: '12', dilu: 'sf' }; CALC.alprostadil = { dose: '', dil: 'auto', mode: 'std', opt: 'al025', vol: '12', dilu: '' }; CALC.amiodarona = { dose: '', dil: 'auto', mode: 'std', opt: '', vol: '12', dilu: 'd5', carga: 'si', min: '' }; CALC.esmolol = { dose: '', dil: 'auto', mode: 'std', opt: '', vol: '12', dilu: '', carga: 'si', cdose: '50' }; CALC.lidocaina = { dose: '', dil: 'auto', mode: 'std', opt: '', vol: '12', dilu: '', carga: 'si' }; CALC['nitroprusiato-de-sodio'] = { dose: '', dil: 'auto', mode: 'std', opt: '', vol: '12', dilu: 'd5' }; CALC.furosemida = { dose: '', dil: 'auto', mode: 'std', opt: '', vol: '12', dilu: '' }; CALC.vecuronio = { dose: '', dil: 'auto', mode: 'std', opt: '', vol: '12', dilu: 'sf' }; CALC.octreotida = { dose: '', dil: 'auto', mode: 'std', opt: '', vol: '12', dilu: 'sf' }; CALC['heparina-sodica'] = { dose: '', dil: 'auto', mode: 'std', opt: '', vol: '12', dilu: '', carga: 'no', cdose: '50', tabla: 'low', ecmo: 'no' }; CALC.insulina = { dose: '', dil: 'auto', mode: 'std', opt: '', vol: '12', dilu: '' }; CALC['gammaglobulina-ev'] = { dose: '', pump: 'std' }; CALC.fosforo = { dose: '', route: 'periferica', dilu: '', pump: 'std' }; CALC.magnesio = { dose: '', dilu: '', pump: 'std', hours: '2' }; CALC.potasio = { dose: '', rate: '', route: 'periferica', dilu: '', pump: 'std' }; CALC.sodio = { mode: 'hipo', na: '', nades: '', nadesH: '', coef: '', hours: '4', fluids: '', nabas: '', kk: '', girH: '', dexH: 'auto', pump: 'std' }; CALC['correccion-de-hipernatremia'] = { na: '', nades: '', coef: '', fluids: '', npt: 'no', nptMl: '', nptNa: '', othMl: '', othNa: '', disc: 'no', dfw: 'no', dfn: 'no', diu: '', uNa: '', glu: '', urea: '', dex: '5', pump: 'std' }; CALC.calcio = { mode: 'rapida', dose: '2', mg: '', min: '60', dilu: '', pump: 'std' }; CALC.bicarbonato = { mode: 'rapida', calc: 'hco3', real: '', des: '', eb: '', dil: '5', hours: '2', dilu: '', pump: 'std' }; CALC.cafeina = { mode: 'carga', salt: 'base', dose: '', min: '30', dilu: 'sf', pump: 'std' };
     syncCalc(document); refresh(); updateCalc(); return;
   }
